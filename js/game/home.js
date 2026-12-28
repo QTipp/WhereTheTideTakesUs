@@ -30,7 +30,7 @@ W.home = (() => {
     /* the twins' corner, and the foot of their ladder */ add(-3.35, 1.95, 1.56, .98); add(-2.88, 2.53, .40, .16); add(-2.33, 2.05, .40, .56); N.corner(g, left, -3.35, 1.95);
     /* what comes in at the windows by day */ H.lights.push({ p: [-2.75, 1.50, -2.05], r: 4.6, day: 1 }, { p: [2.45, 1.50, -2.10], r: 3.4, day: 1 }); if (h.shelf) N.shelves(g, left, back); if (h.lamps) H.flames.push(...N.lamps(g, right, H.lights, add)); if (h.rails) { N.rails(g, left, front); N.stick(g, -2.21, -2.42); add(-4.08, .08, .26, 2.50); add(-3.89, -2.0, .64, 1.8); /* and the gap behind the bed is no way through any more */ }
     /* the fire goes first in the list: the first lamp is the one that can throw shadows */ H.lights.sort((a, b) => (b.fl === 2) - (a.fl === 2));
-    /* somebody wants the shapes themselves, and perhaps nothing else */ if (only) { const L = [g, q.sky, q.sea, back, left, right, front]; if (only === 'shapes') return L; only(L); }
+    /* somebody wants the shapes themselves, and perhaps nothing else */ if (only) { const L = [g, q.sky, q.sea, back, left, right, front, q.jamb]; if (only === 'shapes') return L; only(L); }
     for (const m of H.meshes) G.free(m.m); const bk = { n: [0, 0, 1], o: [0, 0, -Z] }; H.meshes = [{ m: G.mesh(g) }, { m: G.mesh(q.sky), ...bk, glass: 'pane' }, { m: G.mesh(q.sea), ...bk, glass: 'sea' }, { m: G.mesh(back), ...bk }, { m: G.mesh(left), n: [1, 0, 0], o: [-X, 0, 0] }, { m: G.mesh(right), n: [-1, 0, 0], o: [X, 0, 0] }, { m: G.mesh(front), n: [0, 0, -1], o: [0, 0, Z] }, /* the sides of the way out: from in here, and from the garden when the door is open */ { m: G.mesh(q.jamb), n: [0, 0, -1], o: [0, 0, Z], both: 1 }]; H.key = key();
   };
   H.build = build; H.camHit = () => false;

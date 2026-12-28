@@ -1,6 +1,6 @@
 /* Who is being played: Tam or his sister Nell. Whoever is not has the other's place in the village, and everything else is the same either way.
    Inside the game the one being played always goes by the name 'tam' and the other by 'nell', in saved games and everywhere else; is() says who that really is.
-   Lines are written once for both. For the one being played: {Tam} {he} {him} {his} {boy} {lad} {brother} {grandson}, and {T} for an initial. For the other: {Nell} {she} {her} {hers} {girl} {lass} {sister}.
+   Lines are written once for both. For the one being played: {Tam} {he} {him} {his} {boy} {lad} {brother} {grandson}, {T} for an initial, and {TAM} when it is shouted. {NELL} is the same for the other one. For the other: {Nell} {she} {her} {hers} {girl} {lass} {sister}.
    A capital letter gives a capital letter ({He}, {Hers}). t() fills them in, and everything that puts words on the screen goes through it (js/game/ui.js) */
 'use strict';
 W.who = (() => {
@@ -12,11 +12,11 @@ W.who = (() => {
   H.other = () => H.me() === 'tam' ? 'nell' : 'tam';
   H.is = id => id === 'tam' ? H.me() : id === 'nell' ? H.other() : id;
   H.name = id => P[H.is(id)].name;
-  const word = k => { if (k === 'Tam') return P[H.me()].name; if (k === 'Nell') return P[H.other()].name; if (k === 'T') return P[H.me()].name[0]; const l = k.toLowerCase(), w = THEIRS[l] ? P[H.other()][THEIRS[l]] : P[H.me()][l]; return w === undefined ? null : k === l ? w : w[0].toUpperCase() + w.slice(1); };
+  const word = k => { if (k === 'Tam') return P[H.me()].name; if (k === 'Nell') return P[H.other()].name; if (k === 'T') return P[H.me()].name[0]; /* shouted */ if (k === 'TAM') return P[H.me()].name.toUpperCase(); if (k === 'NELL') return P[H.other()].name.toUpperCase(); const l = k.toLowerCase(), w = THEIRS[l] ? P[H.other()][THEIRS[l]] : P[H.me()][l]; return w === undefined ? null : k === l ? w : w[0].toUpperCase() + w.slice(1); };
   H.t = s => typeof s !== 'string' || s.indexOf('{') < 0 ? s : s.replace(/\{([A-Za-z]+)\}/g, (all, k) => word(k) ?? all);
   /* ---- faces that go with names ---- A small picture in front of somebody's name, the first time a conversation gets round to it, for anybody who hasn't learnt who they all are yet. Whoever is talking has a big one already, and nobody needs one of themselves */
-  const CALLED = { Bram: 'bram', Maud: 'maud', Jory: 'jory', Sef: 'sef', Ash: 'ash', Ivo: 'ivo', 'Nanny Pam': 'edie', Pamela: 'edie', Gramps: 'amos', Roger: 'amos', Kit: 'kit', Marnie: 'marnie' }, ANY = new RegExp(`\\b(${Object.keys(CALLED).join('|')}|Tam|Nell)\\b`, 'g');
-  /* nobody knows what he looks like until he has said hello */ const met = id => id !== 'ivo' || !!(S() && S().tale && S().tale.ivo);
+  const CALLED = { Bram: 'bram', Maud: 'maud', Jory: 'jory', Sef: 'sef', Ash: 'ash', Ivo: 'ivo', 'Nanny Pam': 'edie', Pamela: 'edie', Gramps: 'amos', Roger: 'amos', Kit: 'kit', Marnie: 'marnie', Yara: 'yara' }, ANY = new RegExp(`\\b(${Object.keys(CALLED).join('|')}|Tam|Nell)\\b`, 'g');
+  /* nobody knows what he looks like until he has said hello */ const met = id => !['ivo', 'yara'].includes(id) || !!(S() && S().tale && S().tale[id]);
   H.face = (id, cls = '') => `<i class="pf ${cls}" style="background-image:url(assets/img/${H.is(id)}.webp)"></i>`;
   /* cut up into words and people: ['Ask ', { id: 'sef', name: 'Sef' }, ' about it.']. seen: whose have been shown, which this adds to */ H.split = (text, seen) => { const L = []; let at = 0; for (const m of text.matchAll(ANY)) { const n = m[1], id = n === 'Tam' || n === 'Nell' ? n === H.name('nell') ? 'nell' : null : CALLED[n]; if (!id || seen.has(id) || !met(id)) continue; seen.add(id); if (m.index > at) L.push(text.slice(at, m.index)); L.push({ id, name: n }); at = m.index + n.length; } if (at < text.length) L.push(text.slice(at)); return L; };
   /* ---- a pause ---- Somebody stops, and starts again: that goes on a line of its own, and carries on in small letters. Not I, and not a name, and not something that is being shouted */

@@ -4,7 +4,7 @@ W.market = (() => {
   const M = {}, D = W.data, S = () => W.store.S, T = W.world, G = W.gfx;
   /* what a species is worth today: supply pushes it down, scarcity and mood push it up, and there is always a floor */
   M.factor = sp => { const m = S().market; return clamp(1.04 - (m.sup[sp] || 0) * .035 + (m.mood[sp] || 0) + /* hard to come by at this time of year */ .22 * clamp(1 - W.seasons.many(sp)), .62, 1.65); };
-  M.price = f => Math.max(1, Math.round(D.price(f) * M.factor(f.sp)));
+  M.price = f => Math.max(1, Math.round(D.price(f) * M.factor(f.sp) * /* hungry sailors */ W.first.pay()));
   M.trend = sp => { const d = M.factor(sp) - (S().market.prev[sp] ?? 1); return d > .04 ? '<span class="up">▲ rising</span>' : d < -.04 ? '<span class="dn2">▼ falling</span>' : 'steady'; };
   M.newDay = () => { const s = S(), m = s.market; M.overnight(s); for (const sp of D.order) { m.prev[sp] = M.factor(sp); m.sup[sp] = (m.sup[sp] || 0) * .55; if (m.sup[sp] < .3) m.sup[sp] = 0; m.mood[sp] = clamp((m.mood[sp] || 0) * .7 + rnd(-.16, .18), -.25, .35); } s.reqs = s.reqs.filter(r => r.until >= s.day && WHO[r.who]); while (s.reqs.length < 3 && s.story.step >= 15) { const r = order(); if (!r) break; s.reqs.push(r); } };
   M.isOpen = () => S().min >= 360 && S().min < 1080;

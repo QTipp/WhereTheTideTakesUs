@@ -13,7 +13,7 @@ const PLACES = {
 W.world = (() => {
   const G = W.gfx, T = { places: PLACES };
   const NAME_PATHS = [[[-2, -8], [-3, -22], [-4, -33], [-9, -45], [-18, -51], [-28, -49]], [[-3, -26], [-22, -29], [-40, -31], [-50, -20], [-52, -8]], [[-4, -33], [10, -31], [26, -34], [40, -31]], [[-9, -45], [2, -49], [14, -48]]];
-  const PADS = [[-31, -56, 9], [-15, -23, 7], [9, -23, 7.5], [27, -24, 6.5], [42, -25, 6.5], [-19, -38, 6], [11, -41, 6], [-46, -39, 6], [30, -44, 6.5], [-4, -33, 4], [-46, -56, 6]];
+  const PADS = [[-31, -56, 9], [-15, -23, 7], [9, -23, 7.5], [27, -24, 6.5], [42, -25, 6.5], [-19, -38, 6], [11, -41, 6], [-46, -39, 6], [30, -44, 6.5], [-4, -33, 4], [-46, -56, 6], /* the grass by the cottage, where the long table goes (js/game/night.js). The last number is how gently it runs out into the slope */ [-28.1, -44.9, 3.9, 3.4]];
   const plats = T.plats = [ /* x0,x1,z0,z1,y */
     [-34, 47, -15, .6, 1.5, 'stone'], [-9.4, -6.6, .4, 24, .95, 'wood'], /* the crate behind their own stall */ [12.68, 13.32, -9.29, -8.91, 1.78, 'wood'], [18.6, 21.4, .4, 19, .95, 'wood'], [44, 48, .69, 40, 1.7, 'stone'], [22, 48, 38, 42, 1.7, 'stone'],
     /* the big worn stones along the edges stand a little proud of the paving */ [-34.1, 47, .03, .69, 1.545, 'stone'], [-34, 47, -15.27, -14.93, 1.52, 'stone'], [-34.2, -33.7, -15, .1, 1.545, 'stone'], [46.65, 47.15, -15, .1, 1.545, 'stone'], [44.5, 47.5, .69, 1.21, 1.735, 'stone'], [43.96, 44.52, .6, 38, 1.735, 'stone'], [47.48, 48.04, .6, 42, 1.735, 'stone'], [22, 44.3, 37.96, 38.52, 1.735, 'stone'], [22, 48.04, 41.48, 42.04, 1.735, 'stone'], [21.96, 22.52, 38, 42, 1.735, 'stone'],
@@ -49,7 +49,7 @@ W.world = (() => {
     const mt = MT(x, z); if (mt && mt[1] > .15) return mt[0]; let h = raw(x, z); if (mt) h = lerp(h, mt[0], sstep(.03, .15, mt[1]));
     if (x < -160 && z > 170 && z < 250 && x > -232) return W.chapel.ground(x, z, h);
     if (x > -70 && x < 70 && z > -80 && z < 60) {
-      if (z < 2) PADS.forEach((p, i) => { const e = Math.hypot(x - p[0], z - p[1]); if (e < p[2] + 5) h = lerp(padH[i], h, sstep(p[2] - 1, p[2] + 5, e)); });
+      if (z < 2) PADS.forEach((p, i) => { const e = Math.hypot(x - p[0], z - p[1]), r = p[3] || 5; if (e < p[2] + r) h = lerp(padH[i], h, sstep(p[2] - 1, p[2] + r, e)); });
       const q = sstep(-38, -34, x) * sstep(51, 47, x); /* quay ground and dredged basin */
       if (q > 0) { h = lerp(h, Math.min(h, 1.3), q * sstep(-22, -15, z) * sstep(4, -1, z)); if (z > -2) h = lerp(h, Math.min(h, -3.6 + (vnoise(x * .2, z * .2) - .5)), q * sstep(-1.6, 0, z)); }
     }

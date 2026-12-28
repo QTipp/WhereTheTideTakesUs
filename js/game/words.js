@@ -243,7 +243,7 @@ W.words = (() => {
         { c: 2, t: ['Boots off, please. … Oh, leave them on. You’re going straight out again, aren’t you? There’s bread in the tin.'] },
         { c: 2, t: ['I used to sing at the Harvest Party, every year.', ['tam', 'Why did you stop?'], 'Your mum and I always sang together. It doesn’t feel right on my own.'] },
         { c: 2, t: ['Your mum knitted those red scarves, one for each of you. I’ve still got the wool that was left over. I can’t bring myself to use it.'] },
-        { c: 2, t: ['Give me a hug before you go. … No, a proper one. You’re not too old for it.'] },
+        { c: 2, hug: 1, t: ['Give me a hug before you go. … No, a proper one. You’re not too old for it.'] },
         { c: 3, t: ['I’ve washed your dad’s coat. He’ll want it when he gets home.', ['tam', 'Nanny Pam … what if he doesn’t?'], 'WHEN, I said. I’m not having the word “if” in this house.'] },
         { c: 3, t: ['He told you about the bell, didn’t he? I’m glad. He thinks I don’t know that he blames himself. I’ve been waiting for him to tell me.'], when: () => W.people.has('bellk') },
         { c: 4, t: ['I sleep with your mum’s letter under my pillow. Don’t tell Roger. He’ll only want a turn.'] },
@@ -298,7 +298,7 @@ W.words = (() => {
         { c: 7, t: ['I watched you bring the boat in just now. You’re better at it than I am.', ['tam', 'Gramps taught me.'], 'He taught me too. There was a lot more shouting.'] },
         { c: 7, t: ['Is that my hat?', ['tam', 'Do you want it back?'], 'Let me look at you. … No. It’s yours. I was only ever looking after it.'], when: () => W.who.me() === 'tam' },
         { c: 7, t: ['Your {sister} won’t give me my hat back.', ['tam', 'Did you ask nicely?'], 'I asked twice. {She} said no, twice. I’ve never been so proud.'], when: () => W.who.me() === 'nell' },
-        { c: 7, t: ['I missed two of your birthdays.', ['tam', 'It’s OK, Dad.'], 'It’s not OK. It’s TWO BIRTHDAYS. I’ve got some serious making up to do. Come here.'] },
+        { c: 7, hug: 1, t: ['I missed two of your birthdays.', ['tam', 'It’s OK, Dad.'], 'It’s not OK. It’s TWO BIRTHDAYS. I’ve got some serious making up to do. Come here.'] },
         { c: 7, t: ['Maud’s sent me the bill for the new boat. All it says is, “Welcome home.”'] },
       ],
       talk: [
@@ -321,7 +321,7 @@ W.words = (() => {
         { c: 7, t: ['Look at your arms! That coat stops halfway down them.', ['tam', 'I grew.'], 'I can see that. … I missed it. I can’t believe I missed it.'] },
         { c: 7, t: ['My cup was still on its hook. There wasn’t a speck of dust on it.', ['tam', 'Nanny Pam washed it every week.'], 'Of course she did. … I’m fine. I’m fine. Give me a minute.'] },
         { c: 7, t: ['What have you two been living on?', ['tam', 'Fish.'], 'And?', ['tam', 'Bread.'], 'And something GREEN?', ['tam', '… The bread was a bit green once.']] },
-        { c: 7, t: ['I said goodnight to you both every night, you know. Out loud. So did your dad.', ['tam', 'So did we.'], 'Oh, sweetheart. Come here.'] },
+        { c: 7, hug: 1, t: ['I said goodnight to you both every night, you know. Out loud. So did your dad.', ['tam', 'So did we.'], 'Oh, sweetheart. Come here.'] },
         { c: 7, t: ['Those are my goggles!', ['tam', 'Do you want them back?'], 'Don’t be silly. Look at you. They suit you far better than they ever suited me.'], when: () => W.who.me() === 'nell' },
         { c: 7, t: ['Your {sister} still sleeps in my goggles.', ['tam', '{She} never took them off, the whole time you were gone.'], '… Right. I’m going to find {her} and hug {her}. Excuse me.'], when: () => W.who.me() === 'tam' },
         { c: 7, t: ['I only came to Merrow for a week’s holiday, you know. Then I met your dad.', ['tam', 'Ash only came for a week.'], 'Oh dear. Then she’s never leaving.'] },
@@ -363,7 +363,7 @@ W.words = (() => {
   /* ---- which one today ---- */
   const mem = id => { const s = S(); s.said = s.said || {}; return s.said[id] || (s.said[id] = { n: 0, h: [] }); };
   /* the next one of theirs whose chapter has come; and if that is all of them for now, the one from the rest that he has gone longest without hearing, with anything about today's weather or the hour first */
-  X.daily = id => { const P = X.of[id]; if (!P) return ['Hello.']; const m = mem(id), c = W.tale.ch(); while (m.n < P.line.length) { const q = P.line[m.n]; if (q.c > c) break; /* a line that belonged to a chapter that is over has missed its turn */ if (q.c < c - 1 || q.when && !q.when()) { m.n++; continue; } m.n++; return q.t; }
+  X.daily = id => { const P = X.of[id]; if (!P) return ['Hello.']; const m = mem(id), c = W.tale.ch(); while (m.n < P.line.length) { const q = P.line[m.n]; if (q.c > c) break; /* a line that belonged to a chapter that is over has missed its turn */ if (q.c < c - 1 || q.when && !q.when()) { m.n++; continue; } m.n++; X.hug = q.hug || 0; return q.t; }
     const L = P.talk.map((q, i) => [q, i]).filter(([q]) => !q.when || q.when()), at = i => m.h.lastIndexOf(i), fresh = L.filter(([q, i]) => q.when && at(i) < 0), pool = fresh.length ? fresh : L; const best = pool.slice().sort((a, b) => at(a[1]) - at(b[1]) || a[1] - b[1])[0]; if (!best) return [X.again(id)]; const old = at(best[1]); if (old >= 0) m.h.splice(old, 1); m.h.push(best[1]); return best[0].t; };
   const turn = {}; X.again = id => { const L = X.of[id].again, k = turn[id] = (turn[id] ?? -1) + 1; return L[k % L.length]; };
   X.gift = (id, liked) => { const L = X.of[id][liked ? 'like' : 'kind'], k = turn['g' + id + liked] = (turn['g' + id + liked] ?? -1) + 1; return L[k % L.length]; };

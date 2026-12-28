@@ -13,7 +13,7 @@ W.choose = (() => {
     const o = $('title'); if (o) o.remove(); draw();
   };
   const GAP = () => G.asp < 1 ? .50 : .66;
-  C.open = () => { if (U.block || X.sel) return; U.fade(set); };
+  C.open = () => { if (U.block || X.sel) return; if (!W.before.off) W.before.ready(); U.fade(set); };
   C.back = () => { if (U.block) return; W.emit('ui', 'page'); U.fade(() => { C.shut(); X.enter(); U.title(true); }); };
   C.shut = () => { X.sel = null; P = null; if (box) box.remove(); box = null; delete W.wind.fix; T.aim = null; };
   C.pick = id => { if (U.block || !P || C.who === id) return; C.who = id; P[id].wv = 1.7; P[id].hello(1.7); W.emit('ui', 'tap'); W.emit('hail', id); draw(); };

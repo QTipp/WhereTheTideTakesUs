@@ -22,10 +22,4 @@ It opens full screen, and keeps its own saved game.
 
 ## Running it yourself
 
-There is nothing to build or install. Serve this folder with any web server, for example:
-
-```
-python3 -m http.server
-```
-
-and open http://localhost:8000.
+There is nothing to build or install. Download everything (Code, then Download ZIP), unpack it and open `index.html` in a browser.

@@ -52,7 +52,7 @@ W.title = (() => {
     if (c >= TURN) { X.i = (X.i + 1) % SHOTS.length; X.t = 0; X.moved = false; }
   };
   /* what is written over it */
-  U.title = on => {
+  U.title = on => { if (on) W.seasons.title(); else W.seasons.load();
     const o = $('title'); if (o) o.remove(); if (!on) { X.leave(); return; }
     const old = W.store.load(), b = el('div'), lg = el('div', 'lg'), bs = el('div', 'bs'), row = el('div', 'mn'), first = document.querySelector('#load #logo'), from = first && place(first); b.id = 'title'; lg.append(LOGO.el()); LOGO.level = 1;
     const again = () => { if (W.store.has()) U.ask('Start again from the beginning? This will replace your saved game.', 'Start again', () => W.choose.open()); else W.choose.open(); };

@@ -7,7 +7,8 @@
    ['tam', '…'] is whoever is being played, answering. Words in curly brackets are filled in by who.js */
 'use strict';
 W.words = (() => {
-  const X = {}, S = () => W.store.S, wx = () => W.world.weather, hr = () => S().min / 60, wet = () => wx() === 'rain' || wx() === 'storm', fog = () => wx() === 'fog', early = () => hr() < 7.5, late = () => hr() > 17, home = k => () => !!S().home[k], ch = (a, b = 99) => () => { const c = W.tale.ch(); return c >= a && c <= b; }, season = k => () => W.seasons ? W.seasons.now() === k : false, /* only while Mum and Dad are still away */ before = f => () => f() && W.tale.ch() < 7, boat = f => () => f(S().boat);
+  const X = {}, S = () => W.store.S, wx = () => W.world.weather, hr = () => S().min / 60, wet = () => W.seasons.wet(), snow = () => W.seasons.snowing(), fog = () => wx() === 'fog', early = () => hr() < 7.5, late = () => hr() > 17, home = k => () => !!S().home[k], ch = (a, b = 99) => () => { const c = W.tale.ch(); return c >= a && c <= b; }, season = k => () => W.seasons.now() === k, /* only while Mum and Dad are still away */ before = f => () => f() && W.tale.ch() < 7, boat = f => () => f(S().boat),
+    /* the last chapter: only once something in it has happened, or only until it does */ at8 = id => { const t = S().tale, L = W.tale.beats, i = k => L.findIndex(b => b.id === k); return t.at === 'end' && t.eight || t.at !== 'end' && i(t.at) > i(id); }, past = id => () => at8(id), until = id => () => W.tale.ch() === 8 && !at8(id);
   X.of = {
     /* ================= the other twin ================= the older one, by four minutes, and never lets it go */
     nell: {
@@ -26,6 +27,8 @@ W.words = (() => {
         { c: 7, t: ['It’s weird, having someone tell us to go to bed again.', ['tam', 'Good weird?'], '… Yeah. Good weird.'] },
       ],
       talk: [
+        { t: ['Have you noticed that Dad never comes on the pier any more?', ['tam', '… Now you say it, yeah.'], 'He gets as far as the first plank. Then he suddenly remembers something he’s got to do.'], when: until('dad8') },
+        { t: ['I’m teaching Ivo how to sell fish. He keeps saying sorry and giving people their money back.'], when: past('ivo8') },
         { t: ['There’s a gull round here with only one leg. I respect him more than most people.'] },
         { t: ['Never make eye contact with a gull when you’re holding food.', ['tam', 'Is this from experience?'], 'I don’t want to talk about it.'] },
         { t: ['People tell you everything when they’re buying fish. Did you know that Jory sings in the bath? Opera, apparently.'] },
@@ -40,6 +43,14 @@ W.words = (() => {
         { t: ['Look at that sky. Mum used to make us all stop and look at it. Every single time.'], when: before(late) },
         { t: ['Patience looks incredible. The other boats must hate us.'], when: boat(b => b.hull || b.paint !== 'teal') },
         { t: ['It’s so warm at home now that I fell asleep on the floor. Nobody moved me. They just put a blanket on me.'], when: home('fire') },
+        { t: ['Everything’s gone green at once. It’s like somebody pressed a button.'], when: season('spring') },
+        { t: ['I’ve got blossom in my hair, haven’t I?', ['tam', 'Loads.'], 'Good. I’m leaving it there.'], when: season('spring') },
+        { t: ['It’s too hot to sell fish. It’s too hot to BE a fish.'], when: season('summer') },
+        { t: ['I jumped off the end of the pier this morning. Eleven times.', ['tam', 'Jory banned that.'], 'Jory was asleep.'], when: season('summer') },
+        { t: ['I kicked through every pile of leaves on the way here. Jory had only just swept them up. I feel a bit bad. Only a bit.'], when: season('autumn') },
+        { t: ['It gets dark so early now. I like it, though. All the windows light up, and you can be nosy.'], when: season('autumn') },
+        { t: ['I built a snowman. He’s got Gramps’s beard, and Gramps’s hat.', ['tam', 'Does Gramps know?'], 'He will when his head gets cold.'], when: season('winter') },
+        { t: ['My fingers were so cold that I gave somebody too much change. I’m calling it kindness.'], when: season('winter') },
       ],
       again: ['You again.', 'What? Miss me already?', 'Did you forget something?', 'Still the oldest, by the way.'],
       like: ['For me? OK, you’re officially my favourite {brother}.', 'Yes! So you DO listen to me!', 'You remembered. … That’s actually really nice of you.'],
@@ -61,6 +72,7 @@ W.words = (() => {
         { c: 7, t: ['Your dad walked in, after two years away, and said, “Got any pie?” Two YEARS! “Got any pie?”', ['tam', 'And did you?'], 'Of course I had pie.'] },
       ],
       talk: [
+        { t: ['That halibut wouldn’t fit in my oven. It wouldn’t fit in my KITCHEN. I had to cook it in the bath.', ['tam', 'Did you clean the bath first?'], '… Eat your dinner.'], when: past('giant') },
         { t: ['Jory never pays me with money. He pays me with stories. I must be owed four hundred coins in stories.'] },
         { t: ['Do you want to know the secret of good soup? Time. That’s it. That’s the whole secret.'] },
         { t: ['I don’t have any small tables. Small tables are for people who don’t want company.'] },
@@ -72,6 +84,11 @@ W.words = (() => {
         { t: ['The first bread’s just come out. Stand there and smell it for a second. That bit’s free.'], when: early },
         { t: ['Every table’s full tonight. Listen to that racket. I love it.'], when: late },
         { t: ['Is that a COD in your box? Put it down slowly and name your price.'], when: () => S().fish.some(f => f.sp === 'cod') },
+        { t: ['The salmon are here! They’ve swum all that way, and you can taste every mile of it. Bring me one. Bring me TEN.'], when: season('spring') },
+        { t: ['It’s so hot in my kitchen that I fried an egg on the windowsill. Then I sold it.'], when: season('summer') },
+        { t: ['Pumpkin soup. Pumpkin pie. Pumpkin bread. Somebody’s left me forty pumpkins, and I will NOT let them win.'], when: season('autumn') },
+        { t: ['When it snows, the soup’s free. That’s the rule. Come in, sit down, and mind the step. It’s like glass.'], when: season('winter') },
+        { t: ['Cod’s at its best when the water’s freezing. If you’re brave enough to go out and get it, I’m brave enough to pay for it.'], when: season('winter') },
       ],
       again: ['Back already? What have you got for me?', 'Can’t stop. Something’s burning, and I think it’s mine.', 'If you’re staying, you’re peeling potatoes.'],
       like: ['Look at that! LOOK at it! That’s not a fish, that’s a masterpiece.', 'You absolute star. That’s tonight’s special.', 'You’re getting the first plate. No arguments.'],
@@ -93,6 +110,7 @@ W.words = (() => {
         { c: 7, t: ['Your mum went over every inch of this boat, and then she just hugged me.', ['tam', 'What did you do?'], 'I stood there like a plank. … It was nice, though.'] },
       ],
       talk: [
+        { t: ['Your gramps comes down here every morning to “check my work”. He isn’t checking anything. He’s just patting her.'], when: past('cut') },
         { t: ['She rolls a lot in rough water, doesn’t she? A deeper keel would sort that out. That’s the big fin underneath her.'], when: boat(b => !b.keel) },
         { t: ['I offered your gramps good money for Patience once. He laughed so hard that he had to sit down.'] },
         { t: ['Measure twice, cut once. You can’t un-cut a plank. I’ve tried.'] },
@@ -106,6 +124,10 @@ W.words = (() => {
         { t: ['Still no motor? Fair enough. But the day your arms give up, you know where I am.'], when: boat(b => !b.engine) },
         { t: ['Look at her shine. That’s three coats of oil. Not that I’m showing off.'], when: boat(b => b.hull) },
         { t: ['Sef tried to sell me a hammer. ME. I own nine hammers.'] },
+        { t: ['Everybody wants their boat painted in the same week, every single spring. You’d think the sea had only just been invented.'], when: season('spring') },
+        { t: ['It’s so hot that the varnish dries before I’ve finished putting it on. The cat’s stuck to something. I’ll find out what later.'], when: season('summer') },
+        { t: ['I’ve got leaves stuck in my wet paint. I was going to pick them out. Now I quite like them.'], when: season('autumn') },
+        { t: ['The glue won’t set, and the paint won’t dry. I’m having a day off.', ['tam', 'You never have a day off.'], 'I know. I hate it.'], when: season('winter') },
       ],
       again: ['Does something need fixing?', 'Hm?', 'Careful, that glue’s wet. … Too late.'],
       like: ['That’s dinner. Possibly breakfast as well.', 'You didn’t have to do that. … Thanks.', 'That’s my favourite. Who told you? Was it the cat?'],
@@ -127,6 +149,8 @@ W.words = (() => {
         { c: 7, t: ['I’ve filled in the book. “Kit and Marnie, home safe.” Do you want to see it?', ['tam', 'Why is the ink all smudged?'], 'Never you mind.'] },
       ],
       talk: [
+        { t: ['Two boats to write down every night now. Yours, and Ivo’s. I’ve had to buy a second pencil.'], when: past('ivo8') },
+        { t: ['Do you know how many boats are out there tonight with only one line? None of ours. I’m going to put that page in a frame.'], when: past('night8') },
         { t: ['Go south, past the harbour wall, and you’re in the Long Water. It’s the best fishing for miles.'] },
         { t: ['I had an assistant once. He was lovely, but he was terrified of gulls. It wasn’t the right career for him.'] },
         { t: ['Can you keep a secret? I can’t swim. Forty years running a harbour, and I can’t swim.'] },
@@ -138,6 +162,12 @@ W.words = (() => {
         { t: ['Up before half past seven! That’s going in the book.'], when: early },
         { t: ['The lamp’s lit. That’s my way of telling everybody to come home.'], when: late },
         { t: ['I hear you’ve got a motor now. We ALL hear it. Slow down in my harbour, please.'], when: boat(b => b.engine && !b.ashore) },
+        { t: ['The garfish are in! You only see them when the blossom’s out. They’ve got green bones, {Tam}. GREEN.'], when: season('spring') },
+        { t: ['Eleven boats came in today, and nine of them asked me where to buy ice cream. I’m a harbour master, not an ice cream van.'], when: season('summer') },
+        { t: ['The tuna go past in summer, right out over The Drop. They don’t hang around. I wouldn’t either, if I could swim that fast. Or at all.'], when: season('summer') },
+        { t: ['I sweep this harbour every morning. The trees wait until I’ve finished, and then they do it again. I think it’s personal.'], when: season('autumn') },
+        { t: ['I’ve put sand on all the steps, so that nobody slips. I slipped while I was doing it.'], when: season('winter') },
+        { t: ['The mackerel have gone somewhere warm, and I don’t blame them. It’s all herring and cod until spring.'], when: season('winter') },
       ],
       again: ['I’m still here. So is the harbour.', 'All quiet. I’ve checked twice.', 'Nothing new to report, I’m afraid.'],
       like: ['For me? That’s my favourite!', 'Now that IS kind. I’m writing that down.', 'You’ve made my day. It wasn’t hard, but you did it.'],
@@ -159,6 +189,7 @@ W.words = (() => {
         { c: 7, t: ['Look at this! Look! It is a ticket, one way, for Yara! She will be here in the spring!'] },
       ],
       talk: [
+        { t: ['It is a very long time until the supply boat comes. I am not counting the days. There are eighty-four of them.'], when: until('night8') },
         { t: ['Bread is fine for small fish. The big ones expect something better.'] },
         { t: ['A faster reel gives the fish less time to escape. It also gives you less time to panic.'] },
         { t: ['The worms are excellent today. I know, I say this every day. They are excellent every day.'] },
@@ -170,6 +201,11 @@ W.words = (() => {
         { t: ['Good morning! My first customer always brings me good luck. No pressure.'], when: early },
         { t: ['Now I count today’s money. Then I count it again, because it makes me happy.'], when: late },
         { t: ['You have a net! So now you can earn money while you sleep. That is my dream.'], when: () => S().own.nets.length > 0 },
+        { t: ['In spring, the worms are very happy. I do not know how I know this. I just know.'], when: season('spring') },
+        { t: ['This is MY weather! Today, for the first time in nine months, I can feel my feet.'], when: season('summer') },
+        { t: ['Every day, the wind takes my hat. Every day, the same gull brings it back. I pay him in shrimps.'], when: season('autumn') },
+        { t: ['The first time I saw snow, I thought that the sky was broken. I went outside to say sorry to it.'], when: season('winter') },
+        { t: ['The halibut are here. They are as big as a door, and they lie at the bottom of The Drop. For this, you need my best rod. I am only telling you the truth.'], when: () => W.seasons.now() === 'winter' && !S().own.rods.includes('deep') },
       ],
       again: ['Back so soon? I knew it. It is the worms.', 'My friend! It has been whole minutes!', 'Yes? What do you need? I have it. Probably.'],
       like: ['For me? Ah! Lemon, salt, and nobody talks to me for an hour. Thank you!', 'You are a good friend, {Tam}. I mean it.', 'I will draw it for Yara. She will ask me why I have drawn a shoe.'],
@@ -191,6 +227,8 @@ W.words = (() => {
         { c: 7, t: ['I’ve finished it. The one with the gap. There’s a ship in it now, and two people waving.'] },
       ],
       talk: [
+        { t: ['I tried to paint the snow this morning. It came out completely white. Bram thinks I’m a genius.'], when: until('night8') },
+        { t: ['I wrote to my mum. It’s eleven pages long. I drew you on page four.', ['tam', 'What did you say about me?'], 'That you’re the reason I missed my boat home.'], when: past('night8') },
         { t: ['If you ever catch a John Dory, come to me first. They’ve got a spot on the side like a thumbprint. I’d pay silly money for one.'], when: () => !S().book.dory },
         { t: ['Do you know how many greens there are on that hill? I bought all of them. I’m having toast for dinner. Again.'] },
         { t: ['A gull stole my best brush. I’ve seen its nest. It’s got a better eye than I have.'] },
@@ -201,6 +239,10 @@ W.words = (() => {
         { t: ['It’s beautiful when everything disappears like this. … Oh. Sorry. That was a stupid thing to say to you.'], when: before(fog) },
         { t: ['I’d never seen this time of day before I came here. I honestly thought people were making it up.'], when: early },
         { t: ['Quick, look at the windows! That gold! It lasts about four minutes, and it’s completely free.'], when: late },
+        { t: ['I’ve painted that blossom tree nineteen times. It keeps CHANGING. It won’t sit still. It’s a TREE!'], when: season('spring') },
+        { t: ['I was still out here painting at ten o’clock last night, and it wasn’t even dark. Who needs sleep?', ['tam', 'You, by the look of it.']], when: season('summer') },
+        { t: ['I’ve run out of orange. I’ve actually run out of ORANGE. The paint shop says that’s never happened to anybody before.'], when: season('autumn') },
+        { t: ['What colour’s snow? Everybody says white. But look at it properly. It’s blue. It’s pink. Some of it’s gold. … Sorry. I get excited.'], when: season('winter') },
       ],
       again: ['Oh! Hello again.', 'Don’t look yet. It’s at the ugly stage.', 'You’ve got paint on your face. … That was me. Sorry.'],
       like: ['It’s gorgeous. Would it be weird if I painted it before I ate it?', 'Look at those COLOURS. How do you ever sell them?', 'Nobody’s ever given me a fish before. I’m weirdly emotional about it.'],
@@ -222,6 +264,7 @@ W.words = (() => {
         { c: 7, t: ['Listen to that racket! Four pairs of boots on one wooden floor. Nobody tell them to be quiet. Nobody EVER tell them.'] },
       ],
       talk: [
+        { t: ['I went and sat in Patience this morning. Do you know, I can put my legs out straight in her now? All those years of cramp!'], when: past('cut') },
         { t: ['My legs have given up, but the rest of me’s fine. My mouth’s never been better.'], when: ch(2, 5) },
         { t: ['I always know when it’s you coming up the path. You run the last bit.'] },
         { t: ['I once had a tug of war with a seal over a salmon. He won. He was unbearable about it.'] },
@@ -233,6 +276,11 @@ W.words = (() => {
         { t: ['I talk to that fire, you know. It’s a very good listener. Much better than Bram.'], when: home('fire') },
         { t: ['I can see the whole harbour from this bed. I wave at you every morning.', ['tam', 'I never knew that!'], 'Well, now you do. So wave back. It’s getting embarrassing.'], when: home('bed') },
         { t: ['That handrail’s changed my life. I can get to the door all on my own. Do you know how good that feels?'], when: home('rails') },
+        { t: ['Smell that? Wet grass and boat paint. That’s spring, that is. It makes me feel seventy again.'], when: season('spring') },
+        { t: ['Leave the window open, would you? I like to hear the harbour. In summer, everybody’s on holiday except for Jory.'], when: season('summer') },
+        { t: ['The geese flew over this morning. There were hundreds of them, all shouting at each other. It sounded just like our family dinners.'], when: season('autumn') },
+        { t: ['When your dad was ten, the harbour froze, and he walked right across it. I’ve never been so angry with anybody. Or so proud.'], when: season('winter') },
+        { t: ['This is halibut weather. They’re as big as a door, and about as clever. Take shrimps, a strong rod and a very hot flask.'], when: season('winter') },
       ],
       again: ['Still here. I’m not going dancing.', 'Twice in one day? I’m popular.', 'Go on, get out there. Bring me back a good story.'],
       like: ['For us? Pamela! Get the pan! No, the BIG pan!'], kind: ['That’ll do nicely for dinner. Thanks, {Tam}.'],
@@ -253,6 +301,8 @@ W.words = (() => {
         { c: 7, t: ['Six plates. I keep counting them, and it keeps being six.'] },
       ],
       talk: [
+        { t: ['Your dad used to stand on that harbour wall when he was small, whenever something was wrong. He’d tell everybody he was “just looking”.', '… He’s just looking again, love.'], when: until('dad8') },
+        { t: ['I’ve put the lanterns away until next winter. All except one. … Well. You never know who might need it.'], when: past('night8') },
         { t: ['It’s only my back that’s old. The rest of me’s about thirty.'] },
         { t: ['Your {sister}’s had my good scissors again. I’m not angry. I’m just going to mention it every day for the next ten years.'] },
         { t: ['I can’t see to sew in this light. I’ve just sewn your sleeve to my skirt.'], when: () => !S().home.lamps },
@@ -265,6 +315,11 @@ W.words = (() => {
         { t: ['You’re going out in THIS? … Fine. But go slowly, and shout when you’re back at the gate, so that I can breathe again.'], when: fog },
         { t: ['I got up out of that chair on my own this morning. I did a whole lap of the table. I felt like a champion.'], when: home('chair') },
         { t: ['Hot water, straight from the tap! Sometimes I turn it on just to watch.'], when: home('stove') },
+        { t: ['I’ve opened all the windows to let the spring in. So far, I’ve let in two bees and Bram.'], when: season('spring') },
+        { t: ['Where’s your hat? It’s boiling out there! And drink something. … No, not just tea.'], when: season('summer') },
+        { t: ['I’m knitting the winter jumpers. Stand still and let me measure you. … You’ve done it again! You’ve GROWN!'], when: season('autumn') },
+        { t: ['Two pairs of socks. Show me. … Good. Now go and have fun, and come back before your nose falls off.'], when: season('winter') },
+        { t: ['There were six pairs of wet boots by that door this morning. SIX. I’ve never been so happy to mop a floor.'], when: () => W.seasons.now() === 'winter' && W.tale.ch() >= 7 },
       ],
       again: ['Hello again, love.', 'Have you eaten? … That’s not a yes.', 'If you’re staying in, you can hold this wool.'],
       like: ['Oh, that’s a beauty! Come here. … You’ve got scales in your eyebrows, love.'], kind: ['A present? For me? Oh, you’re a good one, you are.'],
@@ -281,12 +336,18 @@ W.words = (() => {
         { c: 7, t: ['Everybody from that ship has hugged me now. ALL of them. I’m not really a hugger. I’m thinking about becoming one.'] },
       ],
       talk: [
+        { t: ['I’ve been awake since three o’clock. I’m not tired. I think I’m just … happy. Is that normal?'], when: past('ivo8') },
+        { t: ['I keep that lantern in the boat now. The one you all lit. It doesn’t work any more. That’s not why I keep it.'], when: past('night8') },
         { t: ['The island was so quiet. Here, there’s always a gull shouting about something. I like it.'] },
         { t: ['Bram gave me a bowl of stew. Then he gave me another one. How do you make him stop?', ['tam', 'You don’t.']] },
         { t: ['I’m better with fish than with people. Fish never ask how you are.'] },
         { t: ['My first boat was an old door. It floated for nearly a whole minute.'] },
         { t: ['You call this bad weather? Where I’ve been, the rain was made of ice.'], when: wet },
         { t: ['I’m staying on land today. I’ve had enough fog for one lifetime.'], when: fog },
+        { t: ['I’d forgotten about flowers. There weren’t any on the island. … I’ve been standing here for quite a long time.'], when: season('spring') },
+        { t: ['People swim here? For FUN? In the SEA? … No. No, thank you.'], when: season('summer') },
+        { t: ['There weren’t any trees on the island, so there weren’t any leaves. Somebody’s lent me a rake. I love it.'], when: season('autumn') },
+        { t: ['You call this cold?', ['tam', 'You’re shivering.'], 'I’m being polite.'], when: season('winter') },
       ],
       again: ['Hello. Still me.', 'Yes?', 'Hello, {Tam}.'],
       like: ['For me? I catch fish every day. Nobody’s ever given me one.'], kind: ['Thank you. That’s … Thank you.'],
@@ -302,6 +363,8 @@ W.words = (() => {
         { c: 7, t: ['Maud’s sent me the bill for the new boat. All it says is, “Welcome home.”'] },
       ],
       talk: [
+        { t: ['Me? I’m fine! I’m just looking at the view.', ['tam', 'You’re looking at a wall, Dad.'], 'It’s a lovely wall.'], when: until('dad8') },
+        { t: ['I went round the harbour this morning. In a BOAT. On my OWN.', ['tam', 'How was it?'], 'I only screamed twice. Your gramps says that’s down from twelve.'], when: past('night8') },
         { t: ['I’ve had three baths since I got home. Your mum says I still smell of goat.'] },
         { t: ['Your gramps tells me about the bell every day. It’s the same story, every day. I never want him to stop.'] },
         { t: ['What do you call a fish with no eyes?', ['tam', 'Dad, no.'], 'A FSH!', ['tam', '… I’ve really missed you.']] },
@@ -310,6 +373,10 @@ W.words = (() => {
         { t: ['I’m not going out in that fog. I’ve learned my lesson. It took me two years, but I’ve learned it.'], when: fog },
         { t: ['You’re up early.', ['tam', 'So are you.'], 'I’m not missing breakfast with you two. I’ve missed enough of them.'], when: early },
         { t: ['It’s getting dark. Come inside. … I’ve been waiting two years to say that.'], when: late },
+        { t: ['Your mum and I got married in spring. It rained, the cake fell over, and Bram cried on it. It was the best day of my life.'], when: season('spring') },
+        { t: ['Who wants to learn to dive off the pier?', ['tam', 'Can you dive?'], 'No! That’s why it’s funny!'], when: season('summer') },
+        { t: ['I’ve got two years of leaf fights to catch up on. … Don’t look behind you.'], when: season('autumn') },
+        { t: ['Snowball fight after lunch. You and your {sister} against me and your mum. I should warn you. Your mum doesn’t miss.'], when: season('winter') },
       ],
       again: ['There {he} is! My favourite {boy}!', 'I’m still here. I’m not going anywhere.', 'What have I missed? It’s been five minutes!'],
       like: ['For ME? Marnie! MARNIE! Look what our {boy} caught!', 'I dreamed about eating one of these. Every night, for two years.'],
@@ -327,6 +394,8 @@ W.words = (() => {
         { c: 7, t: ['I only came to Merrow for a week’s holiday, you know. Then I met your dad.', ['tam', 'Ash only came for a week.'], 'Oh dear. Then she’s never leaving.'] },
       ],
       talk: [
+        { t: ['Go easy on your dad. He makes jokes when he’s frightened. He’s been making an awful LOT of jokes.'], when: until('dad8') },
+        { t: ['Listen. … That’s your dad, whistling. He hasn’t whistled since the day we left.'], when: past('night8') },
         { t: ['Your motor’s making a funny noise.', ['tam', 'Is that bad?'], 'It’s FASCINATING. Can I take it apart? I’ll put it back together. Probably.'], when: boat(b => b.engine && !b.ashore) },
         { t: ['You’ve been ROWING? All this time? Show me those arms. … Good grief.'], when: boat(b => !b.engine) },
         { t: ['Was I humming?', ['tam', 'You’re always humming.'], 'Good. Join in, then.'] },
@@ -336,6 +405,11 @@ W.words = (() => {
         { t: ['I thought I’d hate fog for ever. But it brought us home, so I suppose we’re even.'], when: fog },
         { t: ['Breakfast first, boats second. And don’t copy your father. He’s had pie.'], when: early },
         { t: ['Teeth, then bed, and no arguments. … Go on, argue a bit. I’ve missed it.'], when: late },
+        { t: ['I’m planting beans. We ate nothing but beans and goat’s cheese on that island. I swore I’d never look at another bean. … I missed them.'], when: season('spring') },
+        { t: ['Feel that sun! I’m going to sit in it for ten whole minutes, and I’m not going to fix anything.', ['tam', 'You’re holding a spanner.'], 'It’s resting.'], when: season('summer') },
+        { t: ['I’ve been up on the roof with a hammer, getting it ready for winter. Your gramps shouted advice from the garden. We’ve never been happier.'], when: season('autumn') },
+        { t: ['It’s a whole year since we came home. I’m going to cry a bit today. Don’t panic. It’s the good kind.'], when: () => W.seasons.now() === 'autumn' && S().year.y > 1 },
+        { t: ['We spent two winters on that island, burning bits of old boat to keep warm. … Come here. I just want a hug. Then you can go.'], when: season('winter') },
       ],
       again: ['Yes, love?', 'Is that engine oil on your sleeve? That’s my {boy}.', 'Hello again, sweetheart.'],
       like: ['That’s my favourite! You remembered!', 'It’s beautiful. Oh, I’ve missed you.'],
@@ -345,10 +419,11 @@ W.words = (() => {
   /* ================= out in the boat together ================= called out from the front of the boat, so short */
   X.sea = {
     off: ['I call the front seat!', 'Bye, Merrow! Don’t wait up!', 'I brought snacks. I’ve eaten them.', 'Right, Captain. Where to?'],
-    sail: ['It’s so much bigger out here.', 'If I’m sick, look the other way.', 'That cloud looks like Bram.', 'I could do this for ever.', { t: 'Do you think Mum and Dad can see this sky?', when: ch(2, 6) }, { t: 'Dad used to let me steer.', when: ch(2, 6) }, { t: 'You can see our chimney smoking from here!', when: home('fire') }, 'You’re going the wrong way. … Kidding.', 'Still older than you. Just saying.', 'Sit up straight. You look like a sack of potatoes.'],
+    sail: ['It’s so much bigger out here.', 'If I’m sick, look the other way.', 'That cloud looks like Bram.', 'I could do this for ever.', { t: 'Do you think Mum and Dad can see this sky?', when: ch(2, 6) }, { t: 'Dad used to let me steer.', when: ch(2, 6) }, { t: 'You can see our chimney smoking from here!', when: home('fire') }, { t: 'Look, the whole hill’s gone green!', when: season('spring') }, { t: 'It’s so hot. Can we just jump in?', when: season('summer') }, { t: 'The hill’s on fire! With leaves, I mean.', when: season('autumn') }, { t: 'Merrow looks like a cake from here.', when: season('winter') }, 'You’re going the wrong way. … Kidding.', 'Still older than you. Just saying.', 'Sit up straight. You look like a sack of potatoes.'],
     row: ['Come on, put your back into it!', 'I’d help, but I’m supervising.', 'Your face has gone a funny colour.'],
     still: ['Is it always this boring?', 'Shh. … No, nothing.', 'I think it’s looking at me.', 'If it’s a big one, I’m naming it.', 'This is actually quite nice.'],
     wet: ['It’s only water!', 'I’m not wet. I’m … OK, I’m soaked.', 'Great. Now my socks are wet.'],
+    snow: ['SNOW! On the SEA!', 'I caught one on my tongue!', 'I can’t feel my nose. Is it still there?'],
     fog: ['I can’t see a thing.', 'Keep talking, OK? Just keep talking.', 'Is that land? … No.'],
     dark: ['Look at all those stars.', 'It feels different out here at night.', 'I’m not scared. Are you?'],
     good: ['Look at its FACE!', 'That’s dinner sorted!', 'Not bad. I’d have been quicker.', 'You made that look easy.'],
@@ -360,6 +435,28 @@ W.words = (() => {
     float: ['Ooh, what is it?', 'Finders keepers!'],
     home: ['Home! I can see the house.', 'Don’t hit the pier. Don’t hit the pier.', 'Same again tomorrow?'],
   };
+  /* Ivo, out in his boat, when they go by */ X.hail = ['Hello! … Sorry! I mean, HELLO!', 'I’ve got nine! … Eight. One jumped out.', 'It’s lovely out here, isn’t it?', 'I haven’t dropped anything yet!', 'They’re biting! They’re actually biting!', 'Morning, Captain!'];
+  /* the same, when it is Mum in the front */
+  X.mum = {
+    off: ['Oh, I’ve MISSED this.', 'Wave to your nan! … She’s pretending not to look.'],
+    sail: ['Your dad proposed to me out here. He dropped the ring.', 'Listen to her planks. She’s happy.', 'I dreamed about this. Cold face, warm flask, and you.', 'When did you get so good at this?', 'You steer exactly like your gramps.', 'Was I humming again?'],
+    row: ['Look at you go!', 'Want to swap? … No? Good.'],
+    still: ['Shh. Let it come to you.', 'I brought cake. Don’t tell the others.', 'It’s a long way down, isn’t it?', 'Your dad would’ve told nine jokes by now.'],
+    wet: ['It’s only weather!', 'Hood up! … Thank you.'],
+    snow: ['Snow, at sea! Isn’t it beautiful?', 'Hood up! … I’ve waited two years to say that.'],
+    fog: ['Slowly, love. Slowly.'],
+    dark: ['Look at all those stars.', 'I used to look for home from the other side of this.'],
+    good: ['Lovely! But we’re after something bigger.', 'That’s a snack. Where’s our DINNER?'],
+    big: ['LOOK at it! It’s as big as a DOOR!', 'Oh, well DONE! WELL DONE!'],
+    new: ['LOOK at it! It’s as big as a DOOR!', 'I can’t believe you just DID that!'],
+    fight: ['Let it run! LET IT RUN!', 'Hold on! Don’t let go of that rod!', 'Lean back! Use your legs!'],
+    tired: ['It’s tired! Reel! REEL!', 'Now! Reel it in!'],
+    lost: ['Never mind! It’s still down there. Try again.', 'Ooh, so close! Again!'],
+    bump: ['Don’t worry. Your dad does that all the time.'],
+    place: ['I remember this place.'],
+    float: ['What have you found?'],
+    home: ['Look. Somebody’s lit the lamp for us.', 'There’s your dad, on the wall. Give him a wave.'],
+  };
   /* ---- which one today ---- */
   const mem = id => { const s = S(); s.said = s.said || {}; return s.said[id] || (s.said[id] = { n: 0, h: [] }); };
   /* the next one of theirs whose chapter has come; and if that is all of them for now, the one from the rest that he has gone longest without hearing, with anything about today's weather or the hour first */
@@ -368,6 +465,6 @@ W.words = (() => {
   const turn = {}; X.again = id => { const L = X.of[id].again, k = turn[id] = (turn[id] ?? -1) + 1; return L[k % L.length]; };
   X.gift = (id, liked) => { const L = X.of[id][liked ? 'like' : 'kind'], k = turn['g' + id + liked] = (turn['g' + id + liked] ?? -1) + 1; return L[k % L.length]; };
   /* said when he asks for something */ X.FAVOUR = { nell: 'What’s in it for me? … Fine, nothing. What is it?', bram: 'If I’ve got it, it’s yours.', maud: 'That depends. Does it need a hammer?', jory: 'Go ahead. I’ve got all day.', sef: 'For you? Anything. Almost anything.', ash: 'Yes! Whatever it is. … What is it?', amos: 'Go on, then.', edie: 'What is it, love?', ivo: 'Yes?', kit: 'Name it!', marnie: 'What’s broken?' }; X.favour = id => X.FAVOUR[id] || 'Go on.';
-  /* every line there is, for the tests */ X.all = () => { const out = []; for (const id in X.of) { const P = X.of[id]; for (const k of ['line', 'talk']) for (const q of P[k]) out.push([id, q.t]); for (const k of ['again', 'like', 'kind']) for (const t of P[k]) out.push([id, [t]]); } for (const k in X.FAVOUR) out.push([k, [X.FAVOUR[k]]]); for (const k in X.sea) for (const q of X.sea[k]) out.push(['sea', [q.t || q]]); return out; };
+  /* every line there is, for the tests */ X.all = () => { const out = []; for (const id in X.of) { const P = X.of[id]; for (const k of ['line', 'talk']) for (const q of P[k]) out.push([id, q.t]); for (const k of ['again', 'like', 'kind']) for (const t of P[k]) out.push([id, [t]]); } for (const k in X.FAVOUR) out.push([k, [X.FAVOUR[k]]]); for (const k in X.sea) for (const q of X.sea[k]) out.push(['sea', [q.t || q]]); for (const k in X.mum) for (const t of X.mum[k]) out.push(['marnie', [t]]); for (const t of X.hail) out.push(['ivo', [t]]); return out; };
   return X;
 })();

@@ -27,7 +27,7 @@ class Geo {
       const k = i * 7, q = i * 28, x = f[k], y = f[k + 1], z = f[k + 2], a = s[q + 12], b = s[q + 13], c = s[q + 14]; this.p.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14]);
       const nx = N[0] * a + N[3] * b + N[6] * c, ny = N[1] * a + N[4] * b + N[7] * c, nz = N[2] * a + N[5] * b + N[8] * c, l = Math.hypot(nx, ny, nz) || 1; this.n.push(nx / l, ny / l, nz / l);
       let r = u[q + 16] / 255, g = u[q + 17] / 255, e = u[q + 18] / 255; for (const [c0, c1] of sw) if (Math.abs(u[q + 16] - c0[0]) < 40 && Math.abs(u[q + 17] - c0[1]) < 40 && Math.abs(u[q + 18] - c0[2]) < 40) { r = c1[0]; g = c1[1]; e = c1[2]; } if (t && (!o.only || u[q + 21] === o.only && u[q + 25] < 222 /* petals keep their own */)) { r *= t[0]; g *= t[1]; e *= t[2]; } this.c.push(r, g, e, u[q + 19] / 255);
-      this.m.push(w !== undefined ? w * u[q + 20] / 255 : u[q + 20] / 255, u[q + 21], 0, 0, 0, u[q + 25] / 255, u[q + 26] / 255); } });
+      this.m.push(w !== undefined ? w * u[q + 20] / 255 : u[q + 20] / 255, u[q + 21], o.low ? 1 : 0 /* grows on the ground: it doesn't turn red in the autumn */, 0, 0, u[q + 25] / 255, u[q + 26] / 255); } });
     this.count += raw.count; for (let i = 0; i < raw.ix.length; i++) this.ix.push(raw.ix[i] + n0); return this;
   }
   face(...ps) { const n = v3.norm(v3.cross(v3.sub(ps[1], ps[0]), v3.sub(ps[2], ps[0]))), i = ps.map(p => this.v(p, n)); for (let k = 2; k < i.length; k++) this.tri(i[0], i[k - 1], i[k]); return this; }

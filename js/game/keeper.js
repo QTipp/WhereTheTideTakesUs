@@ -8,7 +8,7 @@ W.keeper = (() => {
   /* on the crate behind the counter, both hands on it: the same place he stands in himself */ K.SPOT = [6, 18, 13, -9.10, 0, 'stall', 0]; /* (the crate is a thing in the world: market.js draws it and world.js knows how high it is) */ K.REST = [.150, .672, .168];
   K.known = () => !!k().known; K.ready = () => { const s = S(); return s.story.step >= 15 && s.day >= 2 && s.stats.sold >= 6 && !k().known && !W.tale.away(); };
   /* is it hers today; is she open; is she there, with her hands on the counter */
-  K.on = () => { const s = S(); return !!s && s.story.step >= 15 && !!s.keep.on && !W.mate.on() && !W.tale.away(); }; K.open = () => K.on() && M().isOpen();
+  K.on = () => { const s = S(); return !!s && s.story.step >= 15 && !!s.keep.on && !W.mate.on('nell') && !W.tale.away(); }; K.open = () => K.on() && M().isOpen();
   K.here = () => { if (!K.open()) return false; const n = who(); return !n.hid && !n.thr && Math.hypot(n.p[0] - K.SPOT[2], n.p[2] - K.SPOT[3]) < .3; };
   K.count = () => k().till;
   const today = () => { const s = S(), q = k(); if (!q.day || q.day.day !== s.day) { q.day = { day: s.day, n: 0, c: 0 }; q.days = (q.days || 0) + 1; } return q.day; };

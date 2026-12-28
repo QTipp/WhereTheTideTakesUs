@@ -11,7 +11,7 @@ W.aboard = (() => {
   const { HIP, HALF, SOLE, LEG, APART } = W.BODY, WT = .058; /* hip joint and ankle above the ground, the furthest a leg goes, his weight against the boat's */
   const Q = PI / 2;
   /* where he stands to steer: to port of the tiller, or beside the outboard once he has one, with its handle under his right hand */ const TILLER = [.22, TOP, -1.86], MOTOR = [-.445, TOP, -1.90]; A.helm = () => B.fitted() === 1 ? MOTOR : TILLER;
-  /* how high his boots are, walking the length of the boat */ A.floor = z => lerp(.05, TOP, sstep(-1.50, -1.66, z)) + .425 * bump(z, -1.42, .17);
+  /* how high his boots are, walking the length of the boat */ A.floor = z => lerp(.05, TOP, sstep(-1.50, -1.66, z)) + .425 * bump(z, -1.42, .17) + /* along the lids of the ice hold */ (B.long ? .4225 * sstep(-.24, -.04, z) * sstep(1.20, 1.04, z) : 0);
 
   /* ================= footholds =================
      f: which foot. at: 'b' in the boat (her own space), 'q' on the pier (x from its edge, z from the boat's middle). to: where the ankle goes, on what surface.
@@ -148,7 +148,7 @@ W.aboard = (() => {
   const loopAt = (c, r, flat, a0 = 0) => [...Array(17)].map((_, i) => { const b = i / 16 * TAU + a0; return [c[0] + Math.sin(b) * r, c[1] + Math.cos(b) * r * (1 - flat), c[2] + Math.cos(b) * r * flat]; });
   const lines = () => {
     if (B.yard) return; const c = B.come, S = B.slip; if (!S && !(B.moored && B.berth) || c && c.st !== 'tie') return; const b = S ? S.b : B.berth, s = sideOf(b), n = T.env.night > .5 ? .35 : .85, col = v3.mul(ROPE, n), rib = (q, w) => G.ribbon(q, w, col, 1, 1.4), hang = (a, e, g, w = .022) => rib(sag(a, e, g, 10), w);
-    for (const L of LINES) { const px = b.posts[0], pz = b.posts[L.i ? 2 : 1], cl = B.world([s * CLEAT[L.i][0], CLEAT[L.i][1], CLEAT[L.i][2]]), top = [px, 1.95, pz], on = [px, PH, pz], end = [px + s * .12, PH, pz];
+    for (const L of LINES) { const px = b.posts[0], pz = b.posts[L.i ? 2 : 1], cl = B.world([s * CLEAT[L.i][0], CLEAT[L.i][1], CLEAT[L.i][2] + (L.i ? 0 : B.long)]), top = [px, 1.95, pz], on = [px, PH, pz], end = [px + s * .12, PH, pz];
       if (S) { /* up, over and in */ const t = S.t - (L.i ? 0 : .10); if (t > .80) continue; const up = sstep(0, .16, t), fl = clamp((t - .14) / .42), p = fl <= 0 ? v3.lerp(on, top, up) : v3.lerp(top, v3.add(cl, [0, -.25, 0]), fl); p[1] += .55 * 4 * fl * (1 - fl); const g = lerp(L.sag, .62, sstep(.2, .8, t)), w = .022 * sstep(.80, .62, t); hang(cl, p, g, w); rib(loopAt(p, .16, 1 - fl * .8, t * 7), w); continue; }
       const k = c ? c.k : 99; if (k < L.t1) { /* in his hand, the rest of it lying along the boat */ if (k <= L.t0) continue; const h = palmAt(L.h), a = sstep(L.t0, L.t0 + .16, k); hang(cl, h, L.i ? lerp(.55, .10, sstep(L.t0, L.t1, k)) : lerp(.95, .22, sstep(L.t0, L.t1, k)), .022 * a); rib(loopAt([h[0], h[1] - .15, h[2]], .15 * a, .12), .022 * a); L.from = h; }
       else if (k < L.t2) { /* through the air, and down over the post */ const u = (k - L.t1) / (L.t2 - L.t1), f = clamp(u / .80), d = sstep(.80, 1, u), p = v3.lerp(L.from || top, top, f); p[1] += .62 * 4 * f * (1 - f) * .8; const q = v3.lerp(p, on, d); hang(cl, v3.lerp(q, end, d), lerp(.10, .34, Math.sin(PI * clamp(u))), .022); rib(loopAt(q, .162, lerp(.25, 1, sstep(.1, .75, u)), u * 6), .023); }

@@ -3,7 +3,7 @@
 'use strict';
 W.shoals = (() => {
   const T = W.world, G = W.gfx, D = W.data, H = { R: 3.3, near: [], far: [] }, S = () => W.store.S, F = () => W.fishing;
-  const SIZE = { sardine: 9, herring: 9, mackerel: 8, plaice: 4, pollock: 5, dory: 3, bass: 5, cod: 4, tuna: 3 };
+  const SIZE = { sardine: 9, herring: 9, mackerel: 8, plaice: 4, pollock: 5, dory: 3, bass: 5, cod: 4, tuna: 3, garfish: 7, salmon: 4, halibut: 2, opah: 2, swordfish: 1 };
   H.len = sp => clamp((D.fish[sp].len[0] + D.fish[sp].len[1]) / 200 * 1.7, .62, 2.5);
   const mk = (sp, x, z, n) => { const w = 1.0 + H.len(sp) * .75; return { sp, n, n0: n, x, z, a: rnd(TAU), t: rnd(20), j: rnd(3, 11), al: 0, rp: rnd(1), ph: [...Array(n)].map((_, i) => { const r = w * Math.sqrt((i + .5) / n), b = i * 2.4; return [Math.cos(b) * r, Math.sin(b) * r, rnd(TAU)]; }) }; };
   const open = (x, z, d = 1.3) => T.depth(x, z) > d;

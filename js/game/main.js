@@ -3,7 +3,7 @@
 W.game = (() => {
   const G = W.gfx, T = W.world, g = { mode: 'title', t: 0, sailT: 0 }, P = W.player, B = W.boat, F = W.fishing, C = W.cam, U = W.ui, I = W.input, S = () => W.store.S, D = W.data, Q = W.aboard, RO = W.rodout; let talkN = null;
   g.capacity = () => D.boat.hold.levels[S().boat.hold].v + (S().boat.long ? D.boat.long.room : 0);
-  g.setMode = m => { if (g.mode === m) return; const was = g.mode; g.mode = m; U.cls('sail', m === 'sail'); U.cls('job', m === 'yard'); U.cls('pump', m === 'pump'); U.cls('play', m !== 'title'); U._sail = m === 'sail'; I.block = m === 'stall' || m === 'title' || m === 'yard' || m === 'pump'; W.emit('mode', m); void was; };
+  g.setMode = m => { if (g.mode === m) return; const was = g.mode; g.mode = m; /* ashore again: whatever he fishes from next, it isn't the boat until he says so */ if (m === 'walk') g.fromBoat = false; U.cls('sail', m === 'sail'); U.cls('job', m === 'yard'); U.cls('pump', m === 'pump'); U.cls('play', m !== 'title'); U._sail = m === 'sail'; I.block = m === 'stall' || m === 'title' || m === 'yard' || m === 'pump'; W.emit('mode', m); void was; };
   /* ---- time and weather ---- */
   const wxFor = (d, h) => { if (d <= 1) return h > 17 ? 'breeze' : 'clear'; { const q = W.days.sky(d, h); if (q) return q; } const r = hash2(d * 7 + Math.floor(h / 6), 91), k = W.seasons.sky(); return h < 8 && hash2(d, 5) < k[3] ? 'fog' : r < k[0] ? 'clear' : r < k[1] ? 'breeze' : r < k[2] ? 'rain' : 'storm'; };
   /* what it will be doing on another day at another hour */ g.weatherOn = wxFor;

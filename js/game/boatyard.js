@@ -16,7 +16,7 @@
   const chips = (p, c, n, up = 1) => { for (let i = 0; i < n; i++) T.puff({ p: [p[0] + rnd(-.04, .04), p[1] + rnd(-.03, .03), p[2] + rnd(-.04, .04)], v: [rnd(-.9, .9), rnd(.6, 1.7) * up, rnd(-.9, .9)], g: -7, s: rnd(.012, .028), life: rnd(.35, .6), c, a: 1, k: 6 }); };
 
   /* ================= working ================= n: whoever it is. kind: what they are doing. paint: the colour in the tin */
-  Y.work = (n, kind, dt, o = {}) => {
+  Y.work = (n, kind, dt, o = {}) => { if (kind === 'scope') return W.scope.work(n, dt);
     const a = n.a, w = n.w || (n.w = { t: 0, hit: 0 }), M = a.base; if (!M) return a.pose('work'); w.t += dt; w.kind = kind; a.give = 1.16; a.feet = null; let lean = [0, .06], tw = 0; const k = a.k.hc / 1.441; /* these were measured on Maud */ const L = (x, y, z) => [x * k, y * k, z * k];
     if (kind === 'hammer') {
       /* three or four good knocks, then a look at how it sits */ const T1 = .74, R = 4, all = T1 * R + 1.15, u = w.t % all, on = u < T1 * R, q = on ? (u % T1) / T1 : 0, up = on ? sstep(0, .52, q) - Math.pow(sstep(.60, .78, q), 1.6) : .12; const p = v3.lerp(L(-.165, 1.010, .235), L(-.225, 1.275, .050), up), d = norm(v3.lerp([.16, -.02, 1], [-.02, 1, -.16], up)); w.tool = ['mallet', hold(p, d, [1, 0, 0])]; w.tool2 = null; a.grab('R', p, d, 34, [0, -.2, 1]); a.hand('L', L(.150, on ? 1.015 : .985, .300), 9);
@@ -31,8 +31,8 @@
     a.lean = [damp(a.lean[0], lean[0], 9, dt), damp(a.lean[1], lean[1], 9, dt)]; a.twist = damp(a.twist || 0, tw, 10, dt); a.mood = damp(a.mood, .5, 3, dt);
   };
   /* stopped to talk: whatever is in her right hand hangs at her side; the plane stays on the plank */
-  Y.rest = (n, dt) => { const a = n.a, w = n.w; if (!w || !w.tool) return; const k = a.k.hc / 1.441; if (w.tool[0] === 'plane') { if (w.kind) w.left = m4.mul(a.base, w.tool[1]); w.kind = null; return; } w.kind = null; const p = [-.215 * k, .815 * k, .085 * k], d = norm([-.05, -.62, .78]); w.tool[1] = hold(p, d, [1, 0, 0]); a.grab('R', p, d, 9, [0, -1, .3]); if (w.tool2) { const h = [.210 * k, .835 * k, .10 * k]; w.tool2[1] = m4.trs(add(h, [0, -.215, 0]), 0, .3); a.grab('L', h, [1, 0, .15], 9, [0, -1, .3]); } };
-  /* off to lunch, or home: the tools are left where they were used */ Y.down = n => { const w = n.w; if (!w || !w.tool) return; n.w = null; };
+  Y.rest = (n, dt) => { const a = n.a, w = n.w; if (w && w.kind === 'scope') w.kind = null; if (!w || !w.tool) return; const k = a.k.hc / 1.441; if (w.tool[0] === 'plane') { if (w.kind) w.left = m4.mul(a.base, w.tool[1]); w.kind = null; return; } w.kind = null; const p = [-.215 * k, .815 * k, .085 * k], d = norm([-.05, -.62, .78]); w.tool[1] = hold(p, d, [1, 0, 0]); a.grab('R', p, d, 9, [0, -1, .3]); if (w.tool2) { const h = [.210 * k, .835 * k, .10 * k]; w.tool2[1] = m4.trs(add(h, [0, -.215, 0]), 0, .3); a.grab('L', h, [1, 0, .15], 9, [0, -1, .3]); } };
+  /* off to lunch, or home: the tools are left where they were used */ Y.down = n => { if (n.w) n.w = null; };
   Y.drawTool = n => { const w = n.w, a = n.a; if (!w || !w.tool || !a.base) return; if (w.left && !w.kind) G.draw(mesh('plane'), w.left, { outline: .0014 }); else { w.left = null; G.draw(mesh(w.tool[0]), m4.mul(a.base, w.tool[1]), { outline: .0014 }); } if (w.tool2) { const M = m4.mul(a.base, w.tool2[1]); G.draw(mesh('tin'), M, { outline: .0014 }); const c = w.tool2[2]; if (c) { const q = []; for (let i = 0; i < 12; i++) { const b = i / 12 * TAU; q.push(m4.pt(M, [Math.cos(b) * .066, .128, Math.sin(b) * .066])); } const o = m4.pt(M, [0, .128, 0]), k = mul(hex(c), .9); for (let i = 0; i < 12; i++) G.quad4([o, q[i], q[(i + 1) % 12], o], [k, k, k, k], [1, 1, 1, 1]); } } };
 
   Y.COLOURS = D.paints; /* her colours, wear and copper are painted by gfx.js; boat.js (B.colours) says which */

@@ -375,7 +375,7 @@ W.words = (() => {
         { t: ['Bram’s boots are full of flour. I did not ask.'] },
         { t: ['Maud lent me a hammer. I lent her a better one.'] },
         { t: ['Jory has walked up and down that pier so many times that one of his boots is shorter than the other. I have not told him.'] },
-        { t: ['Your {sister} asked me to put springs in {her} boots.', ['tam', 'Did you?'], '… small ones.'] },
+        { t: ['Your {sister} asked me to put springs in {hers} boots.', ['tam', 'Did you?'], '… small ones.'] },
         { t: ['Ash’s shoes were covered in paint. I cleaned them. She was so sad that I put the paint back.'] },
         { t: ['Your dad’s boots are the loudest boots I have ever met. I offered to fix them. Everybody in Merrow said no.'] },
         { t: ['A shoe with a hole in it is not a bad shoe. It has only been somewhere.'] },

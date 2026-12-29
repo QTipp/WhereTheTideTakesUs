@@ -9,11 +9,12 @@ W.shoals = (() => {
   const open = (x, z, d = 1.3) => T.depth(x, z) > d;
   H.reset = () => { H.near.length = 0; };
   H.at = (x, z, r = H.R) => { let b = null, m = r; for (const L of [H.near, H.far]) for (const c of L) { if (c.al < .35 || c.dying) continue; const d = Math.hypot(c.x - x, c.z - z); if (d < m) { m = d; b = c; } } return b; };
-  /* a fish has been taken from it: the shoal thins, then moves on */
-  H.take = c => { if (!c) return; c.goal = null; c.scare = 1.6; c.n--; c.ph.pop(); if (c.n <= Math.max(0, c.n0 - 4)) c.dying = 1; };
-  H.scare = c => { if (c) { c.goal = null; c.scare = 1.2; } };
+  /* a fish has been taken from it, and the shoal is thinner. keen: it was on their favourite, so the others stay where they are for a while, in case there is any more of it. For anything else there was only the one that was hungry enough, and they are off */
+  H.take = (c, keen) => { if (!c) return; c.n--; c.ph.pop(); if (c.n <= Math.max(0, c.n0 - 4)) c.dying = 1; if (keen && !c.fed) { c.fed = 1; c.stay = 26; return; } c.fed = 0; c.goal = null; c.stay = 0; c.scare = keen ? 1.6 : 4.2; if (keen) return; const p = W.player.p; c.a = Math.atan2(c.x - p[0], c.z - p[2]); c.dying = 1; };
+  /* one of them is on the hook. keen: they hardly notice */
+  H.scare = (c, keen) => { if (!c) return; if (keen) { c.stay = 60; return; } c.goal = null; c.scare = 1.2; };
   const drift = (c, dt, keep) => {
-    c.t += dt; c.a += dt * .22 * Math.sin(c.t * .21); c.scare = Math.max(0, (c.scare || 0) - dt); let v = .55; if (c.scare > 0) v = 2.6; else if (c.goal) { const d = Math.hypot(c.goal[0] - c.x, c.goal[1] - c.z); if (d > .7) { c.a = dampA(c.a, Math.atan2(c.goal[0] - c.x, c.goal[1] - c.z), 3, dt); v = Math.min(1.9, .5 + d * .5); } else v = .12; } else keep && keep(c);
+    if (c.stay > 0 && !/landing|show/.test(F().state) && (c.stay -= dt) <= 0) c.goal = null; c.t += dt; c.a += dt * .22 * Math.sin(c.t * .21); c.scare = Math.max(0, (c.scare || 0) - dt); let v = .55; if (c.scare > 0) v = 2.6; else if (c.goal) { const d = Math.hypot(c.goal[0] - c.x, c.goal[1] - c.z); if (d > .7) { c.a = dampA(c.a, Math.atan2(c.goal[0] - c.x, c.goal[1] - c.z), 3, dt); v = Math.min(1.9, .5 + d * .5); } else v = .12; } else keep && keep(c);
     const nx = c.x + Math.sin(c.a) * dt * v, nz = c.z + Math.cos(c.a) * dt * v; if (open(nx, nz)) { c.x = nx; c.z = nz; } else c.a += dt * 2.6;
     c.al = damp(c.al, c.dying ? 0 : 1, c.dying ? 1.4 : 1.1, dt); const d = Math.hypot(c.x - G.cam.pos[0], c.z - G.cam.pos[2]);
     if (d < 60) { c.j -= dt; if (c.j < 0 && c.al > .6) { c.j = rnd(4, 13); c.jump = { x: c.x + rnd(-1.4, 1.4), z: c.z + rnd(-1.4, 1.4), t: 0, a: c.a }; T.splash(c.jump.x, c.jump.z, .5, 8); W.emit('far', d); } c.rp -= dt; if (c.rp < 0 && d < 34 && c.al > .5) { c.rp = rnd(.35, 1.1); const q = c.ph[Math.floor(rnd(c.ph.length))]; if (q) G.ring(c.x + q[0], c.z + q[1], .05, rnd(.5, .95), 1.5, .75); } }

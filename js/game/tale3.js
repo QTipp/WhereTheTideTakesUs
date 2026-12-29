@@ -29,7 +29,7 @@
 
   /* everybody turns up to help. From here on she is a bigger boat, and has a rope long enough for The Drop if she hadn't one already */
   const begin = () => { const s = S(); s.coins -= WOOD; W.emit('bought', 'long'); back(); W.refit.start(() => { A.done('cut'); }); };
-  beat('cut', { post: (id, h) => id === 'maud' && h >= 5 && h < 19.5 ? YARD.maud : undefined, goal: s => s.coins < WOOD ? { goal: `Save up for the new wood <b>${s.coins}/${WOOD}</b>` } : ask('maud', `Take the <b>${WOOD} coins</b> to Maud`),
+  beat('cut', { post: (id, h) => id === 'maud' && h >= 5 && h < 19.5 ? YARD.maud : undefined, goal: s => s.coins < WOOD ? { goal: `Save up for the new wood ${W.story.purse(WOOD)}` } : ask('maud', `Take the <b>${WOOD} coins</b> to Maud`),
     talk: { maud: s => { if (s.coins < WOOD) { U().say('maud', [`Good oak isn’t cheap. It’s ${WOOD} coins, and that’s with nothing in it for me.`, me(`I’ve got ${s.coins} so far.`), 'You’re getting there. And don’t look so worried. I’m not going to start sawing without you.'], back); return true; } U().say('maud', [me('Gramps said yes. And I’ve got the money.'), 'Good. The wood’s cut, and the saw’s sharp.', 'Go and wake everybody up. This is going to take the whole village.'], null, [{ t: 'Let’s do it', s: `${WOOD} coins`, cls: 'c', f: begin }, { t: 'Not yet', cls: 'l', f: back }]); return true; } } });
 
   /* the rod she sent for, two years ago */

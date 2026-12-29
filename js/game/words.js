@@ -1,6 +1,8 @@
 /* What everybody says from one day to the next. (The scenes that make up the story are in tale.js, and the ones that come with friendship in friends.js.)
    Read STORY.md before changing any of it: who knows what, and when, is written down there.
      line    one a day, in this order, each one waiting for its chapter (c). This is each person's own thread through the story
+             a: and waiting until that part of the chapter is over as well (the name of a beat in tale.js: 'read' is when Mum's letter has been read out, 'supper' the party). z: once that is over it has missed its turn
+     now     only worth saying while it is going on: before anything else, and once
      talk    everything else, picked so that nothing comes round again until the rest have been said. when: only if this is true
      again   if he has already spoken to them today
      like, kind   being given a fish: one they love, and any other
@@ -8,7 +10,7 @@
 'use strict';
 W.words = (() => {
   const X = {}, S = () => W.store.S, wx = () => W.world.weather, hr = () => S().min / 60, wet = () => W.seasons.wet(), snow = () => W.seasons.snowing(), fog = () => wx() === 'fog', early = () => hr() < 7.5, late = () => hr() > 17, home = k => () => !!S().home[k], ch = (a, b = 99) => () => { const c = W.tale.ch(); return c >= a && c <= b; }, season = k => () => W.seasons.now() === k, /* Sef's wife, once she has come */ yara = () => !!S().tale.yara, /* only while Mum and Dad are still away */ before = f => () => f() && W.tale.ch() < 7, boat = f => () => f(S().boat),
-    /* the last chapter: only once something in it has happened, or only until it does */ at8 = id => { const t = S().tale, L = W.tale.beats, i = k => L.findIndex(b => b.id === k); return t.at === 'end' && t.eight || t.at !== 'end' && i(t.at) > i(id); }, past = id => () => at8(id), until = id => () => W.tale.ch() === 8 && !at8(id);
+    /* the last chapter: only once something in it has happened, or only until it does */ at8 = id => { const t = S().tale, L = W.tale.beats, i = k => L.findIndex(b => b.id === k); return t.at === 'end' && t.eight || t.at !== 'end' && i(t.at) > i(id); }, past = id => () => at8(id), until = id => () => W.tale.ch() === 8 && !at8(id), did = id => W.tale.did(id);
   X.of = {
     /* ================= the other twin ================= the older one, by four minutes, and never lets it go */
     nell: {
@@ -17,12 +19,12 @@ W.words = (() => {
         { c: 2, t: ['Don’t stare at the water. Watch the float. When it goes under, that’s when you pull.', ['tam', 'Since when are you the expert?'], 'Since Dad taught me. He said I was a natural.', ['tam', 'He said that to me too.'], 'Yeah, but he meant it with me.'] },
         { c: 2, t: ['Nanny Pam was humming Mum’s song this morning.', ['tam', 'I heard her.'], 'Then she saw me listening, and she stopped…', 'I wish she hadn’t stopped.'] },
         { c: 2, t: ['I checked the money jar. It actually rattles now.', ['tam', 'It used to just echo.'], 'Right? We’re practically rich.'] },
-        { c: 3, t: ['I can’t stop thinking about that board.', ['tam', 'Me neither.'], 'If a piece of their boat made it back here, then where’s the rest of it?', 'Where are they?'] },
+        { c: 3, z: 'read', t: ['I can’t stop thinking about that board.', ['tam', 'Me neither.'], 'If a piece of their boat made it back here, then where’s the rest of it?', 'Where are they?'] },
         { c: 3, t: ['Do you remember Dad stomping around in his boots?', ['tam', 'The whole house shook.'], 'I used to yell at him about it…', 'I’d give anything to hear it now.'] },
-        { c: 4, t: ['They’re alive. I keep waking up and checking that it’s real.', ['tam', 'It’s real.'], 'Say it again.', ['tam', 'They’re alive, {Nell}!']] },
-        { c: 4, t: ['When they get home, I’m going to be so angry with them.', ['tam', 'For how long?'], 'A minute? Maybe two. Then I’m never letting go of either of them.'] },
+        { c: 4, a: 'read', t: ['They’re alive. I keep waking up and checking that it’s real.', ['tam', 'It’s real.'], 'Say it again.', ['tam', 'They’re alive, {Nell}!']] },
+        { c: 4, a: 'read', t: ['When they get home, I’m going to be so angry with them.', ['tam', 'For how long?'], 'A minute? Maybe two. Then I’m never letting go of either of them.'] },
         { c: 5, t: ['See the pencil mark on the door, where Dad measured us? I’m miles above it.', ['tam', 'Same.'], 'What if they walk in and don’t recognise us?', ['tam', 'They’ll recognise us.']] },
-        { c: 6, t: ['I’ve been practising the bell. Two rings, then two rings.', ['tam', 'I know. On a saucepan. At six in the morning.'], 'You’re welcome.'] },
+        { c: 6, z: 'fog', t: ['I’ve been practising the bell. Two rings, then two rings.', ['tam', 'I know. On a saucepan. At six in the morning.'], 'You’re welcome.'] },
         { c: 7, t: ['Mum says I’ve got loud. I said somebody had to, with Dad gone.'] },
         { c: 7, t: ['It’s weird, having someone tell us to go to bed again.', ['tam', 'Good weird?'], '… yeah. Good weird.'] },
       ],
@@ -63,12 +65,12 @@ W.words = (() => {
         { c: 2, t: ['Cod, sea bass, plaice, pollock. Bring me any of those and I’ll pay you properly.'] },
         { c: 2, t: ['Your gramps once sold me a live crab. It escaped…', 'That was ten years ago, and I still hear it at night.'] },
         { c: 2, t: ['Check the orders board whenever you’re passing. I’m always on it. People keep wanting to eat!'] },
-        { c: 3, t: ['I used to have a photo up by my stairs. It was your mum and dad on their wedding day.', ['tam', 'Why did you take it down?'], 'They’re my best friends, {Tam}. I couldn’t look at it any more…'] },
-        { c: 3, t: ['Jory and I took a boat out that night, to look for your mum and dad.', ['tam', 'What happened?'], 'We came back, and they didn’t…', 'I can’t talk about it. Sorry.'] },
-        { c: 4, t: ['I’ve put the wedding photo back up. Go and have a look. Your dad’s trousers stop about here.'] },
-        { c: 4, t: ['I slept right through last night. That’s the first time since they went missing.'] },
-        { c: 5, t: ['When Pamela started singing, I cried into the gravy. Nobody noticed…', 'Somebody told me it was the best I’d ever made!'] },
-        { c: 6, t: ['When that fog comes in, I’ll keep soup on all night. Whoever’s out there is going to come home hungry.'] },
+        { c: 3, z: 'read', t: ['I used to have a photo up by my stairs. It was your mum and dad on their wedding day.', ['tam', 'Why did you take it down?'], 'They’re my best friends, {Tam}. I couldn’t look at it any more…'] },
+        { c: 3, z: 'both', t: ['Jory and I took a boat out that night, to look for your mum and dad.', ['tam', 'What happened?'], 'We came back, and they didn’t…', 'I can’t talk about it. Sorry.'] },
+        { c: 4, a: 'read', t: ['I’ve put the wedding photo back up. Go and have a look. Your dad’s trousers stop about here.'] },
+        { c: 4, a: 'both', t: ['I slept right through last night. That’s the first time since they went missing.'] },
+        { c: 5, a: 'supper', t: ['When Pamela started singing, I cried into the gravy. Nobody noticed…', 'Somebody told me it was the best I’d ever made!'] },
+        { c: 6, z: 'fog', t: ['When that fog comes in, I’ll keep soup on all night. Whoever’s out there is going to come home hungry.'] },
         { c: 7, t: ['Your dad walked in, after two years away, and said, “Got any pie?”', 'Two YEARS! “Got any pie?”', ['tam', 'And did you?'], 'Of course I had pie.'] },
       ],
       talk: [
@@ -101,12 +103,12 @@ W.words = (() => {
         { c: 2, t: ['See that newer plank on her side? Your gramps hit a rock…', 'He’ll tell you the rock hit him.'] },
         { c: 2, t: [['tam', 'Who’s the new boat for, Maud?'], 'Your mum and dad. They ordered it before they went missing.', ['tam', 'But… they’re not here.'], 'No. And nobody’s told me to stop building it. So I’m not stopping.'] },
         { c: 2, t: ['You brought her in nicely today. Most people just aim at the pier and hope.'] },
-        { c: 3, t: ['I’ve still got half a tin of paint from your mum and dad’s boat. I can’t use it, and I can’t throw it away…'] },
-        { c: 3, t: ['Your dad asked me if his boat was safe for one more month. I said yes.', ['tam', 'Maud, it wasn’t your fault.'], 'You don’t know that. Neither do I…', 'That’s what keeps me awake.'] },
-        { c: 4, t: ['I’ve read your dad’s letter so many times that the paper’s gone soft. It wasn’t my fault. It says so, right there.'] },
-        { c: 4, t: ['I locked up at six last night and went home. I’d forgotten you could do that.'] },
+        { c: 3, z: 'maud', t: ['I’ve still got half a tin of paint from your mum and dad’s boat. I can’t use it, and I can’t throw it away…'] },
+        { c: 3, z: 'maud', t: ['Your dad asked me if his boat was safe for one more month. I said yes.', ['tam', 'Maud, it wasn’t your fault.'], 'You don’t know that. Neither do I…', 'That’s what keeps me awake.'] },
+        { c: 4, a: 'maud', t: ['I’ve read your dad’s letter so many times that the paper’s gone soft. It wasn’t my fault. It says so, right there.'] },
+        { c: 4, a: 'maud', t: ['I locked up at six last night and went home. I’d forgotten you could do that.'] },
         { c: 5, t: ['This boat needs a name. I’ve thought of one…', 'I’m not telling anybody yet, so don’t look at me like that!'] },
-        { c: 6, t: ['That bell frame is the strongest thing I’ve ever built. I overdid it on purpose.'] },
+        { c: 6, a: 'bellwants', t: ['That bell frame is the strongest thing I’ve ever built. I overdid it on purpose.'] },
         { c: 7, t: ['Your mum went over every inch of this boat, and then she just hugged me.', ['tam', 'What did you do?'], 'I stood there like a plank…', 'It was nice, though.'] },
       ],
       talk: [
@@ -137,20 +139,20 @@ W.words = (() => {
     jory: {
       line: [
         { c: 2, t: ['I’ve run this harbour for forty years. It’s a simple job. Every boat that goes out has to come home.'] },
-        { c: 2, t: ['I write it all in the book. Every boat out, and every boat back.', ['tam', 'Do they always come back?'], '… all except one.'] },
+        { c: 2, t: ['I write it all in the book. Every boat out, and every boat back.', ['tam', 'Do they always come back?'], 'Most of them…', 'I leave a space for the others. Just in case.'] },
         { c: 2, t: ['White water means there are rocks underneath. Go round it, unless you want to pay Maud a visit.'] },
         { c: 2, t: ['If you see birds circling, there are fish underneath. The birds are never wrong. They’re just rude!'] },
         { c: 3, t: ['The night your mum and dad went out, I lit the biggest lamp we had.', ['tam', 'Did it help?'], 'No. You can’t see a light through fog like that…', 'I lit it anyway.'] },
-        { c: 3, t: ['I saw that fog coming, hours before anybody else. I never said a word…', ['tam', 'Why not?'], 'I thought they’d seen it too…', 'I should have said something. I’m so sorry, {Tam}.'] },
-        { c: 4, t: ['I looked up that day in the book. “Kittiwake, out.” There’s been an empty space next to it ever since.', ['tam', 'And now?'], 'Now I know I’m going to fill it in!'] },
-        { c: 4, t: ['Your dad saw the fog before I did. He says so in his letter. You’ve no idea how much better I feel.'] },
-        { c: 5, t: ['I was so busy listening to Pamela that I forgot to write down two boats!', 'It’s the first time in forty years, and I regret nothing.'] },
-        { c: 6, t: ['I’m checking the sky every hour. The minute I see fog coming, you’ll be the first to know.'] },
+        { c: 3, z: 'both', t: ['I saw that fog coming, hours before anybody else. I never said a word…', ['tam', 'Why not?'], 'I thought they’d seen it too…', 'I should have said something. I’m so sorry, {Tam}.'] },
+        { c: 4, a: 'read', t: ['I looked up that day in the book. “Kittiwake, out.” There’s been an empty space next to it ever since.', ['tam', 'And now?'], 'Now I know I’m going to fill it in!'] },
+        { c: 4, a: 'both', t: ['Your dad saw the fog before I did. He says so in his letter. You’ve no idea how much better I feel.'] },
+        { c: 5, a: 'supper', t: ['I was so busy listening to Pamela that I forgot to write down two boats!', 'It’s the first time in forty years, and I regret nothing.'] },
+        { c: 6, z: 'glass', t: ['I’m checking the sky every hour. The minute I see fog coming, you’ll be the first to know.'] },
         { c: 7, t: ['I’ve filled in the book. “Kit and Marnie, home safe.” Do you want to see it?', ['tam', 'Why is the ink all smudged?'], 'Never you mind…'] },
       ],
       talk: [
         { t: ['Two boats to write down every night now. Yours, and Ivo’s. I’ve had to buy a second pencil.'], when: past('ivo8') },
-        { t: ['Do you know how many boats are out there tonight with only one line? None of ours. I’m going to put that page in a frame.'], when: past('night8') },
+        { t: ['Look at yesterday’s page. Every boat that went out came home again. Two lines each!', 'I’m going to put it in a frame.'], when: past('night8') },
         { t: ['Go south, past the harbour wall, and you’re in the Long Water. It’s the best fishing for miles.'] },
         { t: ['I had an assistant once. He was lovely, but he was terrified of gulls. It wasn’t the right career for him.'] },
         { t: ['Can you keep a secret?', '… I can’t swim. Forty years running a harbour, and I can’t swim!'] },
@@ -175,17 +177,19 @@ W.words = (() => {
     },
     /* ================= Sef ================= sells everything for fishing. From three countries away, and saving up so that his wife can come. Speaks carefully: no short forms */
     sef: {
+      now: [
+        { t: ['Your {sister} asked me how to patch a leaking boat.', ['tam', 'Why would {she} want to know that?'], '{She} said it was a secret…', 'Ah. I am very bad at secrets.'], when: () => W.keeper.known() && W.tale.before('gone') && (did('show') || W.keeper.shelf()) },
+      ],
       line: [
         { c: 2, t: ['Hooks, lines, worms! I sell everything you need to catch a fish. Everything except patience. And you already have a boat called that!'] },
         { c: 2, t: ['I walked here from three countries away to sell fishing line. My feet are still angry with me.'] },
         { c: 2, t: ['My wife says that I talk too much.', ['tam', 'Is she here?'], 'Not yet. Her name is Yara. I am saving up so that she can come. I count the days, and then I count the coins.'], when: () => !yara() },
         { c: 2, t: ['A small rod is for small fish. If you hook something big on it? Snap! Then you come back to me, looking very sad…'] },
         { c: 3, t: ['I got a letter from Yara today. I have read it so many times that I can do her voice.'] },
-        { c: 3, t: ['Your {sister} asked me how to patch a leaking boat.', ['tam', 'Why would {she} want to know that?'], '{She} said it was a secret…', 'Ah. I am very bad at secrets.'] },
-        { c: 4, t: ['A letter in a bottle! Across a whole ocean! In my country, there would be a song about it by now.'] },
-        { c: 4, t: ['I told Yara about your mum and dad. She wrote back, “Then anything is possible.” I have put it up on my wall.'] },
-        { c: 5, t: ['When Pamela sang, I thought of Yara and cried into my pie. Then I had another pie. It was a good night.'] },
-        { c: 6, t: ['That bell rope is the best thing I have ever made. It had to be. It is not for catching fish. It is for bringing people home.'] },
+        { c: 4, a: 'read', z: 'dad', t: ['A letter in a bottle! Across a whole ocean! In my country, there would be a song about it by now.'] },
+        { c: 4, a: 'read', t: ['I wrote to Yara about your mum and dad. I said, “You see? Anything is possible.”', 'It was so good that I made a copy for my wall.'] },
+        { c: 5, a: 'supper', t: ['When Pamela sang, I thought of Yara and cried into my pie. Then I had another pie. It was a good night.'] },
+        { c: 6, a: 'bellwants', t: ['That bell rope is the best thing I have ever made. It had to be. It is not for catching fish. It is for bringing people home.'] },
         { c: 7, t: ['Look at this! Look! It is a ticket, one way, for Yara! She will be here in the spring!'], when: () => !yara() },
       ],
       talk: [
@@ -220,13 +224,13 @@ W.words = (() => {
         { c: 2, t: ['Is the sea always this blue? We’ve got a river back home…', 'It’s brown.'] },
         { c: 2, t: ['I’m painting the harbour. Could you stand still for… no, you’re working. Sorry! Carry on.'] },
         { c: 2, t: ['I came here for a week’s holiday. That was two months ago…', 'I should probably tell my boss.'] },
-        { c: 2, t: ['There was an old photo at the inn. It was a couple in a little boat, laughing. The woman had your smile.', ['tam', 'That’s my mum.'], 'Oh! Is she around? I’d love to…', 'What? What did I say?', ['tam', 'It’s OK. She’s missing. They both are…']] },
-        { c: 3, t: ['Can I ask you something? Everybody here looks out to sea before they even say good morning.', ['tam', 'They’re looking for my mum and dad.'], '… even now?', ['tam', 'Even now.']] },
+        { c: 2, t: ['Bram sent me to get a spoon, and I found an old photo in the drawer. It was a couple on their wedding day, laughing.', 'The woman had your smile.', ['tam', 'That’s my mum.'], 'Oh! Is she around? I’d love to…', 'What? What did I say?', ['tam', 'It’s OK. She’s missing. They both are…']] },
+        { c: 3, z: 'read', t: ['Can I ask you something? Everybody here looks out to sea before they even say good morning.', ['tam', 'They’re looking for my mum and dad.'], '… even now?', ['tam', 'Even now.']] },
         { c: 3, t: ['I’ve stopped painting the boats. I’ve started painting the people waiting for them.'] },
-        { c: 4, t: ['I heard about the letter! I’ve been crying on and off since breakfast. I’ve ruined a painting, and I don’t even care.'] },
-        { c: 4, t: ['I’ve started a big one. It’s mostly empty sea, with a gap in the middle.', ['tam', 'What’s the gap for?'], 'Their boat. I’m not finishing it until they’re home.'] },
-        { c: 5, t: ['I painted the whole party from memory. Jory’s smiling in it. Properly smiling, with teeth! I wanted proof.'] },
-        { c: 6, t: ['I did the words on the bell frame in real gold. I know nobody will see them in the fog. That’s not the point.'] },
+        { c: 4, a: 'read', z: 'dad', t: ['I heard about the letter! I’ve been crying on and off since breakfast. I’ve ruined a painting, and I don’t even care.'] },
+        { c: 4, a: 'read', t: ['I’ve started a big one. It’s mostly empty sea, with a gap in the middle.', ['tam', 'What’s the gap for?'], 'Their boat. I’m not finishing it until they’re home.'] },
+        { c: 5, a: 'supper', t: ['I painted the whole party from memory. Jory’s smiling in it. Properly smiling, with teeth! I wanted proof.'] },
+        { c: 6, a: 'bellwants', z: 'fog', t: ['I did the words on the bell frame in real gold. I know nobody will see them in the fog. That’s not the point.'] },
         { c: 7, t: ['I’ve finished it. The one with the gap. There’s a ship in it now, and two people waving.'] },
       ],
       talk: [
@@ -259,16 +263,16 @@ W.words = (() => {
         { c: 2, t: ['Pamela used to wait on the pier with a lamp, every night. I told her not to bother. I looked for it every single time.'] },
         { c: 2, t: ['You hold that rod exactly like your dad does.', ['tam', 'Do I?'], 'Exactly like him.', '…', 'Sorry. Give me a second.'] },
         { c: 3, t: ['I hear you’ve been asking about the bell…', 'I’ll tell you about it. I just need to work up to it.'], when: () => !W.people.has('bellk') },
-        { c: 3, t: ['Thanks for listening, the other day. I’d never said any of that out loud. Not to anybody.'], when: () => W.people.has('bellk') },
-        { c: 4, t: ['I keep the map by my bed. Every night I look at it and think, “They’re right there. They’re alive, and they’re right there.”'] },
-        { c: 4, t: ['I got as far as the gate today! Don’t tell Pamela, I want to surprise her.', '… she was watching from the window, wasn’t she?', ['tam', 'Yep.']] },
-        { c: 5, t: ['I’ve loved that voice for forty-six years, and I thought I’d never hear it again…', 'I’m not crying! It’s smoky in here.'] },
-        { c: 6, t: ['I wear my boots all day now. When that fog comes in, I’m not wasting time on laces.'] },
+        { c: 3, a: 'ask', t: ['Thanks for listening, the other day. I’d never said any of that out loud. Not to anybody.'] },
+        { c: 4, a: 'read', t: ['I keep the map by my bed. Every night I look at it and think, “They’re right there. They’re alive, and they’re right there.”'] },
+        { c: 4, a: 'dad', z: 'supper', t: ['I got as far as the gate today! Don’t tell Pamela, I want to surprise her.', '… she was watching from the window, wasn’t she?', ['tam', 'Yep.']] },
+        { c: 5, a: 'supper', t: ['I’ve loved that voice for forty-six years, and I thought I’d never hear it again…', 'I’m not crying! It’s smoky in here.'] },
+        { c: 6, z: 'fog', t: ['I wear my boots all day now. When that fog comes in, I’m not wasting time on laces.'] },
         { c: 7, t: ['Listen to that racket! Four pairs of boots on one wooden floor!', 'Nobody tell them to be quiet. Nobody ever tell them.'] },
       ],
       talk: [
         { t: ['I went and sat in Patience this morning. Do you know, I can put my legs out straight in her now? All those years of cramp!'], when: past('cut') },
-        { t: ['My legs have given up, but the rest of me’s fine. My mouth’s never been better.'], when: ch(2, 5) },
+        { t: ['My legs have given up, but the rest of me’s fine. My mouth’s never been better.'], when: () => !did('dad') },
         { t: ['I always know when it’s you coming up the path. You run the last bit.'] },
         { t: ['I once had a tug of war with a seal over a salmon. He won…', 'He was unbearable about it.'] },
         { t: ['There are only two rules on a boat. One, don’t fall in. Two, don’t fall in.', ['tam', 'That’s the same rule.'], 'It’s a very important rule.'] },
@@ -295,12 +299,12 @@ W.words = (() => {
         { c: 2, t: ['I used to sing at the Harvest Party, every year.', ['tam', 'Why did you stop?'], 'Your mum and I always sang together. It doesn’t feel right on my own…'] },
         { c: 2, t: ['Your mum knitted those red scarves, one for each of you. I’ve still got the wool that was left over. I can’t bring myself to use it…'] },
         { c: 2, hug: 1, t: ['Give me a hug before you go.', '… no, a proper one! You’re not too old for it.'] },
-        { c: 3, t: ['I’ve washed your dad’s coat. He’ll want it when he gets home.', ['tam', 'Nanny Pam… what if he doesn’t?'], 'I said when! I’m not having the word “if” in this house.'] },
-        { c: 3, t: ['He told you about the bell, didn’t he? I’m glad. He thinks I don’t know that he blames himself. I’ve been waiting for him to tell me.'], when: () => W.people.has('bellk') },
-        { c: 4, t: ['I sleep with your mum’s letter under my pillow. Don’t tell Roger. He’ll only want a turn.'] },
-        { c: 4, t: ['I heard your gramps laugh yesterday. A real laugh!', 'I had to go and stand outside for a minute.'] },
-        { c: 5, t: ['I got the first note wrong, and I don’t care. That was the best night I’ve had in years.'] },
-        { c: 6, t: ['I’ve made up your mum and dad’s bed, with clean sheets and everything. It might not be tonight. I just want it to be ready.'] },
+        { c: 3, z: 'read', t: ['I’ve washed your dad’s coat. He’ll want it when he gets home.', ['tam', 'Nanny Pam… what if he doesn’t?'], 'I said when! I’m not having the word “if” in this house.'] },
+        { c: 3, a: 'ask', z: 'dad', t: ['He told you about the bell, didn’t he? I’m glad. He thinks I don’t know that he blames himself. I’ve been waiting for him to tell me.'] },
+        { c: 4, a: 'read', t: ['I sleep with your mum’s letter under my pillow. Don’t tell Roger. He’ll only want a turn.'] },
+        { c: 4, a: 'read', t: ['I heard your gramps laugh yesterday. A real laugh!', 'I had to go and stand outside for a minute.'] },
+        { c: 5, a: 'supper', t: ['I got the first note wrong, and I don’t care. That was the best night I’ve had in years.'] },
+        { c: 6, z: 'fog', t: ['I’ve made up your mum and dad’s bed, with clean sheets and everything. It might not be tonight. I just want it to be ready.'] },
         { c: 7, t: ['Six plates! I keep counting them, and it keeps being six.'] },
       ],
       talk: [
@@ -330,30 +334,31 @@ W.words = (() => {
     /* ================= Ivo ================= painfully shy. He was on the big ship. Comes to Merrow when the letters start */
     ivo: {
       line: [
-        { c: 4, t: ['I’m Ivo. I’m new here. I’m a fisherman…', 'That’s usually where I run out of things to say.'] },
+        { c: 4, z: 'supper', t: ['I’m Ivo. I’m new here. I’m a fisherman…', 'That’s usually where I run out of things to say.'] },
         { c: 4, t: ['It’s nice here. It’s warm.', ['tam', 'It’s pouring with rain.'], 'Yes. Warm rain!'], when: wet },
-        { c: 4, t: [['tam', 'What’s that song you’re humming?'], 'Was I? Sorry.', ['tam', 'No, I know it! My mum used to…'], 'I’ve got to go. Sorry. I’m really sorry.'] },
-        { c: 5, t: ['I should have given you that letter on the day I got here. I got as far as your gate four times.', ['tam', 'Why didn’t you knock?'], 'I kept thinking, “What if it’s too late? What if I break their hearts?”'] },
-        { c: 5, t: ['Your dad tells awful jokes. He told us one every single night on that island. I think they kept us going.'] },
+        { c: 4, z: 'supper', t: [['tam', 'What’s that song you’re humming?'], 'Was I? Sorry.', ['tam', 'No, I know it! My mum used to…'], 'I’ve got to go. Sorry. I’m really sorry.'] },
+        { c: 5, a: 'supper', t: ['I should have given you that letter on the day I got here. I got as far as your gate four times.', ['tam', 'Why didn’t you knock?'], 'I kept thinking, “What if it’s too late? What if I break their hearts?”'] },
+        { c: 5, a: 'supper', t: ['Your dad tells awful jokes. He told us one every single night on that island. I think they kept us going.'] },
         { c: 6, t: ['Everybody on that ship was terrified, except your mum and dad. Or maybe they were, and they hid it for the rest of us.'] },
         { c: 7, t: ['Everybody from that ship has hugged me now. All of them!', 'I’m not really a hugger… I’m thinking about becoming one.'] },
       ],
       talk: [
         { t: ['I’ve been awake since three o’clock, but I’m not tired. I think I’m just… happy. Is that normal?'], when: past('ivo8') },
         { t: ['I keep that lantern in the boat now. The one you all lit. It doesn’t work any more…', 'That’s not why I keep it.'], when: past('night8') },
-        { t: ['The island was so quiet. Here, there’s always a gull shouting about something. I like it.'] },
+        { t: ['The island was so quiet. Here, there’s always a gull shouting about something. I like it.'], when: () => did('supper') },
         { t: ['Bram gave me a bowl of stew. Then he gave me another one. How do you make him stop?', ['tam', 'You don’t.']] },
         { t: ['I’m better with fish than with people. Fish never ask how you are.'] },
         { t: ['My first boat was an old door. It floated for nearly a whole minute!'] },
         { t: ['You call this bad weather? Where I’ve been, the rain was made of ice.'], when: wet },
-        { t: ['I’m staying on land today. I’ve had enough fog for one lifetime.'], when: fog },
-        { t: ['I’d forgotten about flowers. There weren’t any on the island…', 'I’ve been standing here for quite a long time.'], when: season('spring') },
+        { t: ['I’m staying on land today. I’ve had enough fog for one lifetime.'], when: () => fog() && !S().crew },
+        { t: ['I went out in that today. Very slowly…', 'I took a plate with me. Just in case.'], when: () => fog() && past('night8')() },
+        { t: ['I’d forgotten about flowers. There weren’t any on the island…', 'I’ve been standing here for quite a long time.'], when: () => did('supper') && season('spring')() },
         { t: ['People swim here? For fun? In the SEA?', '… no. No, thank you.'], when: season('summer') },
-        { t: ['There weren’t any trees on the island, so there weren’t any leaves. Somebody’s lent me a rake. I love it.'], when: season('autumn') },
+        { t: ['There weren’t any trees on the island, so there weren’t any leaves. Somebody’s lent me a rake. I love it.'], when: () => did('supper') && season('autumn')() },
         { t: ['You call this cold?', ['tam', 'You’re shivering.'], 'I’m being polite.'], when: season('winter') },
       ],
       again: ['Hello. Still me.', 'Yes?', 'Hello, {Tam}.'],
-      like: ['For me? I catch fish every day. Nobody’s ever given me one.'], kind: ['Thank you. That’s… thank you.'],
+      like: ['For me? I’ve caught hundreds of these. Nobody’s ever given me one.'], kind: ['Thank you. That’s… thank you.'],
     },
     /* ================= Yara ================= mends shoes, and anything else. A head taller than Sef, and says about a tenth as much. No short forms either */
     yara: {
@@ -399,17 +404,17 @@ W.words = (() => {
       talk: [
         { t: ['Me? I’m fine! I’m just looking at the view.', ['tam', 'You’re looking at a wall, Dad.'], 'It’s a lovely wall.'], when: until('dad8') },
         { t: ['I went round the harbour this morning. In a boat. On my own!', ['tam', 'How was it?'], 'I only screamed twice. Your gramps says that’s down from twelve.'], when: past('night8') },
-        { t: ['I’ve had three baths since I got home. Your mum says I still smell of goat.'] },
+        { t: ['I’ve had three baths since I got home. Your mum says I still smell of goat.'], when: () => !past('night8')() },
         { t: ['Your gramps tells me about the bell every day. It’s the same story, every day…', 'I never want him to stop.'] },
         { t: ['What do you call a fish with no eyes?', ['tam', 'Dad, no.'], 'A FSH!', ['tam', '… I’ve really missed you.']] },
         { t: ['You two grew up without asking me. I’d like to complain to somebody about that.'] },
         { t: ['You call this rain? On the island, it rained sideways!'], when: wet },
         { t: ['I’m not going out in that fog. I’ve learned my lesson. It took me two years, but I’ve learned it.'], when: fog },
         { t: ['You’re up early.', ['tam', 'So are you.'], 'I’m not missing breakfast with you two. I’ve missed enough of them.'], when: early },
-        { t: ['It’s getting dark. Come inside…', 'I’ve been waiting two years to say that.'], when: late },
+        { t: ['It’s getting dark. Come inside…', 'I waited two years to say that.'], when: late },
         { t: ['Your mum and I got married in spring. It rained, the cake fell over, and Bram cried on it. It was the best day of my life.'], when: season('spring') },
         { t: ['Who wants to learn to dive off the pier?', ['tam', 'Can you dive?'], 'No! That’s why it’s funny!'], when: season('summer') },
-        { t: ['I’ve got two years of leaf fights to catch up on…', 'Don’t look behind you.'], when: season('autumn') },
+        { t: ['I’ve got a lot of leaf fights to catch up on…', 'Don’t look behind you.'], when: season('autumn') },
         { t: ['Snowball fight after lunch! You and your {sister} against me and your mum.', 'I should warn you… your mum doesn’t miss.'], when: season('winter') },
       ],
       again: ['There {he} is! My favourite {boy}!', 'I’m still here. I’m not going anywhere.', 'What have I missed? It’s been five minutes!'],
@@ -477,7 +482,7 @@ W.words = (() => {
     row: ['Look at you go!', 'Want to swap? No? Good!'],
     still: ['Shh. Let it come to you.', 'I brought cake. Don’t tell the others.', 'It’s a long way down, isn’t it?', 'Your dad would’ve told nine jokes by now.'],
     wet: ['It’s only weather!', 'Hood up! Thank you.'],
-    snow: ['Snow, at sea! Isn’t it beautiful?', 'Hood up! I’ve waited two years to say that…'],
+    snow: ['Snow, at sea! Isn’t it beautiful?', 'Hood up! I waited two years to say that…'],
     fog: ['Slowly, love. Slowly.'],
     dark: ['Look at all those stars.', 'I used to look for home from the other side of this.'],
     good: ['Lovely! But we’re after something bigger.', 'That’s a snack. Where’s our dinner?'],
@@ -504,7 +509,7 @@ W.words = (() => {
         sef: [{ t: ['Tomorrow… TOMORROW, {Tam}!', 'I have waited for three years, and now I would like one more week, please. I am not ready!'], when: fresh }, ['Tomorrow, we go down and meet the boat. We are not waiting for anybody now. We just like to wave.']],
         yara: [['Tomorrow, the boat. He has already chosen a hat.']],
         ash: [{ t: ['I’m painting Sef a sign for tomorrow. It says “Welcome, Yara”. He’s asked me to make it bigger. Twice.'], when: fresh }, ['I’m taking all my paints down to the harbour wall tomorrow. I’ve never once got that funnel right.']],
-        amos: [{ t: ['Sef came round last night. He wanted to know what you say to your wife when you haven’t seen her for three years.', ['tam', 'What did you tell him?'], '“Sorry I’m late.” It’s worked for me for fifty years.'], when: fresh }, ['It’s the first boat tomorrow. That’s when the year really starts, if you ask me.']],
+        amos: [{ t: ['Sef came round last night. He wanted to know what you say to your wife when you haven’t seen her for three years.', ['tam', 'What did you tell him?'], '“Sorry I’m late.” It’s worked for me for nearly fifty years.'], when: fresh }, ['It’s the first boat tomorrow. That’s when the year really starts, if you ask me.']],
         edie: [{ t: ['I’ve taken some blankets round to Sef’s. There wasn’t a single cushion in that room, love. I’ve seen comfier sheds!'], when: fresh }, ['It’s the first boat tomorrow, love. Take a coat. It’s always colder on that wall than you think.']],
         ivo: [{ t: ['I was on that ship for a long time. It’s strange, being happy that it’s coming.'], when: fresh }, ['The Halcyon’s back tomorrow. The cook’s still got my spoon.']],
         kit: [{ t: ['I went past the wall last night, and Sef was practising his walk.', ['tam', 'His walk?'], 'Up and down. He wants to look relaxed.'], when: fresh }, ['I like watching a boat come in…', 'I like it more than I can tell you.']],
@@ -583,7 +588,7 @@ W.words = (() => {
     harvest: {
       soon: {
         nell: [{ t: ['It’s the Big Weigh tomorrow. We need a fish that’s bigger than Ivo’s.', ['tam', 'How big is Ivo’s?'], 'Nobody knows… he just keeps saying sorry about it.'], when: () => !fed() }, ['It’s the Big Weigh tomorrow. I’ve measured the door of The Kettle, so now we know how big we can go.']],
-        bram: [['Twenty-two pies for tomorrow. Twenty-two! And I’ve oiled the scales. They haven’t moved like that since my grandad’s day.']],
+        bram: [['Twenty-two pies for tomorrow. Twenty-two! And I’ve oiled the scales. They haven’t moved like that since I bought the place.']],
         maud: [['I’ve got something for the Big Weigh tomorrow.', ['tam', 'A fish?'], 'I’m not saying it’s a fish…', 'I’m saying it’s heavy.']],
         jory: [['I’ve caught my fish for the Big Weigh tomorrow. I don’t want to boast, but I needed both hands.']],
         sef: [['For the party tomorrow, I have made a hook that could lift the moon! So please, my friend, bring a fish that is worth it.']],
@@ -692,11 +697,13 @@ W.words = (() => {
   /* ---- which one today ---- */
   const mem = id => { const s = S(); s.said = s.said || {}; return s.said[id] || (s.said[id] = { n: 0, h: [] }); };
   /* the next one of theirs whose chapter has come; and if that is all of them for now, the one from the rest that he has gone longest without hearing, with anything about today's weather or the hour first */
-  X.daily = id => { const P = X.of[id]; if (!P) return ['Hello.']; { const q = X.event(id); if (q) { X.hug = 0; return q; } } const m = mem(id), c = W.tale.ch(); while (m.n < P.line.length) { const q = P.line[m.n]; if (q.c > c) break; /* a line that belonged to a chapter that is over has missed its turn */ if (q.c < c - 1 || q.when && !q.when()) { m.n++; continue; } m.n++; X.hug = q.hug || 0; return q.t; }
+  X.daily = id => { const P = X.of[id]; if (!P) return ['Hello.']; { const q = X.event(id); if (q) { X.hug = 0; return q; } } const m = mem(id), c = W.tale.ch(); if (P.now) { const i = P.now.findIndex((q, i) => !(m.w || []).includes(i) && q.when()); if (i >= 0) { (m.w = m.w || []).push(i); X.hug = 0; return P.now[i].t; } }
+    while (m.n < P.line.length) { const q = P.line[m.n]; if (q.c > c || q.a && !did(q.a)) break; /* a line that belonged to something that is over has missed its turn */ if (q.c < c - 1 || q.z && did(q.z) || q.when && !q.when()) { m.n++; continue; } m.n++; X.hug = q.hug || 0; return q.t; }
     const L = P.talk.map((q, i) => [q, i]).filter(([q]) => !q.when || q.when()), at = i => m.h.lastIndexOf(i), fresh = L.filter(([q, i]) => q.when && at(i) < 0), pool = fresh.length ? fresh : L; const best = pool.slice().sort((a, b) => at(a[1]) - at(b[1]) || a[1] - b[1])[0]; if (!best) return [X.again(id)]; const old = at(best[1]); if (old >= 0) m.h.splice(old, 1); m.h.push(best[1]); return best[0].t; };
+  /* has he come to that one yet */ X.told = (id, bit) => { const i = X.of[id].line.findIndex(q => JSON.stringify(q.t).includes(bit)); return i >= 0 && mem(id).n > i; };
   const turn = {}; X.again = id => { const L = X.of[id].again, k = turn[id] = (turn[id] ?? -1) + 1; return L[k % L.length]; };
   X.gift = (id, liked) => { const L = X.of[id][liked ? 'like' : 'kind'], k = turn['g' + id + liked] = (turn['g' + id + liked] ?? -1) + 1; return L[k % L.length]; };
   /* said when he asks for something */ X.FAVOUR = { nell: 'What’s in it for me? Nothing? Fine. What is it?', bram: 'If I’ve got it, it’s yours.', maud: 'That depends. Does it need a hammer?', jory: 'Go ahead. I’ve got all day.', sef: 'For you? Anything. Almost anything.', ash: 'Yes! Whatever it is! What is it?', amos: 'Go on, then.', edie: 'What is it, love?', ivo: 'Yes?', kit: 'Name it!', marnie: 'What’s broken?', yara: 'Hm?' }; X.favour = id => X.FAVOUR[id] || 'Go on.';
-  /* every line there is, for the tests */ X.all = () => { const out = []; for (const id in X.of) { const P = X.of[id]; for (const k of ['line', 'talk']) for (const q of P[k]) out.push([id, q.t]); for (const k of ['again', 'like', 'kind']) for (const t of P[k]) out.push([id, [t]]); } for (const k in X.FAVOUR) out.push([k, [X.FAVOUR[k]]]); for (const k in X.sea) for (const q of X.sea[k]) out.push(['sea', [q.t || q]]); for (const k in X.mum) for (const t of X.mum[k]) out.push(['marnie', [t]]); for (const t of X.hail) out.push(['ivo', [t]]); for (const d in X.days) for (const ph in X.days[d]) for (const id in X.days[d][ph]) for (const q of X.days[d][ph][id]) out.push([id, q.t || q]); for (const d in X.calls) for (const ph in X.calls[d]) for (const id in X.calls[d][ph]) out.push([id, [X.calls[d][ph][id]]]); return out; };
+  /* every line there is, for the tests */ X.all = () => { const out = []; for (const id in X.of) { const P = X.of[id]; for (const k of ['now', 'line', 'talk']) for (const q of P[k] || []) out.push([id, q.t]); for (const k of ['again', 'like', 'kind']) for (const t of P[k]) out.push([id, [t]]); } for (const k in X.FAVOUR) out.push([k, [X.FAVOUR[k]]]); for (const k in X.sea) for (const q of X.sea[k]) out.push(['sea', [q.t || q]]); for (const k in X.mum) for (const t of X.mum[k]) out.push(['marnie', [t]]); for (const t of X.hail) out.push(['ivo', [t]]); for (const d in X.days) for (const ph in X.days[d]) for (const id in X.days[d][ph]) for (const q of X.days[d][ph][id]) out.push([id, q.t || q]); for (const d in X.calls) for (const ph in X.calls[d]) for (const id in X.calls[d][ph]) out.push([id, [X.calls[d][ph][id]]]); return out; };
   return X;
 })();

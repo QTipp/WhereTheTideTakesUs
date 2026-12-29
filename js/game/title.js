@@ -51,13 +51,13 @@ W.title = (() => {
     G.cam.pos = p; G.cam.tgt = [B.x - r[0] * side, 1.5 + X.bob * .5 + (tall ? up - .55 : up), B.z - r[2] * side]; G.cam.fov = tall ? 1.0 : fov;
     if (c >= TURN) { X.i = (X.i + 1) % SHOTS.length; X.t = 0; X.moved = false; }
   };
+  /* at the bottom of Settings, while the title is up */ X.credits = () => U.sheet('Credits', 'Two twins, one old boat, and a family to bring back together.', b => b.append(U.row('<b>Where the Tide Takes Us</b><p>Playable prototype. Design direction by its owner; code, models, music and sound made by Claude. Every model, tune and sound is generated in code, with no sampled or borrowed assets. The title is drawn from Bitter, an open typeface by Sol Matas.</p>')));
   /* what is written over it */
   U.title = on => { if (on) W.seasons.title(); else W.seasons.load();
     const o = $('title'); if (o) o.remove(); if (!on) { X.leave(); return; }
-    const old = W.store.load(), b = el('div'), lg = el('div', 'lg'), bs = el('div', 'bs'), row = el('div', 'mn'), first = document.querySelector('#load #logo'), from = first && place(first); b.id = 'title'; lg.append(LOGO.el()); LOGO.level = 1;
-    const again = () => { if (W.store.has()) U.ask('Start again from the beginning? This will replace your saved game.', 'Start again', () => W.choose.open()); else W.choose.open(); };
-    if (old) { bs.append(U.btn(`Continue <small>${old.who === 'nell' ? 'Nell' : 'Tam'}, day ${old.day}</small>`, 'c big', () => W.game.cont())); row.append(U.btn('New Game', 'l', again)); } else bs.append(U.btn('New Game', 'c big', again));
-    row.append(U.btn('Settings', 'l', () => U.open('set')), U.btn('Credits', 'l', () => U.sheet('Credits', 'Two twins, one old boat, and a family to bring back together.', b => b.append(U.row('<b>Where the Tide Takes Us</b><p>Playable prototype. Design direction by its owner; code, models, music and sound made by Claude. Every model, tune and sound is generated in code, with no sampled or borrowed assets. The title is drawn from Bitter, an open typeface by Sol Matas.</p>')))));
+    const old = W.store.latest(), b = el('div'), lg = el('div', 'lg'), bs = el('div', 'bs'), row = el('div', 'mn'), first = document.querySelector('#load #logo'), from = first && place(first); b.id = 'title'; lg.append(LOGO.el()); LOGO.level = 1;
+    if (old) { bs.append(U.btn(`Continue <small>${old.who === 'nell' ? 'Nell' : 'Tam'}, day ${old.day}</small>`, 'c big', () => W.game.cont())); row.append(U.btn('New Game', 'l', W.saves.fresh), U.btn('Load Game', 'l', W.saves.list)); } else bs.append(U.btn('New Game', 'c big', W.saves.fresh));
+    row.append(U.btn('Settings', 'l', () => U.open('set')));
     bs.append(row); b.append(lg, bs);
     $('over').appendChild(b);
     /* the loading screen hands the lettering over: it slides from the middle of that to its place on this */

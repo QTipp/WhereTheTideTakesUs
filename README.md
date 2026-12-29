@@ -11,7 +11,7 @@ Mend an old boat, learn the water, sell your catch at the market, and find out w
 - It is played in landscape. On a phone, turn it sideways.
 - **Phone:** the stick moves you, drag anywhere else to look round, and the round buttons do whatever there is to do.
 - **Computer:** WASD to move, the arrow keys or dragging with the mouse to look round. Each button on the screen shows its key. A gamepad works too.
-- The game saves itself in the browser you play in.
+- The game saves itself in the browser you play in, and you can keep three games at once.
 
 ## Keeping it on your Home Screen
 

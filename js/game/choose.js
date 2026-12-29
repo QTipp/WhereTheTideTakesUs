@@ -13,11 +13,11 @@ W.choose = (() => {
     const o = $('title'); if (o) o.remove(); draw();
   };
   const GAP = () => G.asp < 1 ? .50 : .66;
-  C.open = () => { if (U.block || X.sel) return; if (!W.before.off) W.before.ready(); U.fade(set); };
+  /* slot: which of the three saved games it is going to be (saves.js) */ C.open = slot => { if (U.block || X.sel) return; C.slot = slot ?? Math.max(0, W.store.free()); if (!W.before.off) W.before.ready(); U.fade(set); };
   C.back = () => { if (U.block) return; W.emit('ui', 'page'); U.fade(() => { C.shut(); X.enter(); U.title(true); }); };
   C.shut = () => { X.sel = null; P = null; if (box) box.remove(); box = null; delete W.wind.fix; T.aim = null; };
   C.pick = id => { if (U.block || !P || C.who === id) return; C.who = id; P[id].wv = 1.7; P[id].hello(1.7); W.emit('ui', 'tap'); W.emit('hail', id); draw(); };
-  C.start = () => { if (U.block || !C.who) return; W.emit('ui', 'tap'); P[C.who].wv = 0; P[C.who].cheer = 1; W.game.fresh(C.who); };
+  C.start = () => { if (U.block || !C.who) return; W.emit('ui', 'tap'); P[C.who].wv = 0; P[C.who].cheer = 1; W.game.fresh(C.who, 0, C.slot); };
   /* what is written over it */
   const draw = () => {
     if (!box) { box = document.createElement('div'); box.id = 'pick'; box.innerHTML = `<h2>Who do you want to be?</h2><div class="ft"></div>${IDS.map(id => `<button class="who ${id}" data-w="${id}"><span class="cd"><b>${SAY[id][0]}</b><i>${SAY[id][1]}</i></span></button>`).join('')}`; box.append(Object.assign(U.btn('Back', 'l', C.back), { id: 'pickback' })); for (const b of box.querySelectorAll('.who')) b.addEventListener('click', () => C.pick(b.dataset.w)); $('over').appendChild(box); }

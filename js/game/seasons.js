@@ -17,7 +17,7 @@ W.seasons = (() => {
   X.fade = k => { const i = X.i(); if (from === i) return; if (k >= 1) return X.show(i); const a = one(from), b = one(i); T.dress(a.map((v, j) => v + (b[j] - v) * k)); shown = i; };
   /* a game has been opened, or put down somewhere for a test */
   X.load = () => { const s = S(); if (!s) return; if (!s.year || !(s.year.i >= 0)) { s.year = { i: -1, d: s.day, y: 1 }; s.year.i = X.due(s); } X.show(s.year.i); };
-  /* the title shows the time of year in the game that is waiting */ X.title = () => { let s = null; try { s = JSON.parse(localStorage.getItem('tide.save')); } catch (e) { } X.show(s && s.year && s.year.i >= 0 ? s.year.i : s && s.tale ? X.due({ ...s, year: { i: 2, d: s.day } }) : 0); };
+  /* the title shows the time of year in the game that is waiting */ X.title = () => { const s = W.store.latest(); X.show(s && s.year && s.year.i >= 0 ? s.year.i : s && s.tale ? X.due({ ...s, year: { i: 2, d: s.day } }) : 0); };
   /* ---- what comes down ---- it is the same clouds all year. In winter it is snow */
   X.snow = () => X.i() === 3; X.wet = () => (T.weather === 'rain' || T.weather === 'storm') && !X.snow(); X.snowing = () => (T.weather === 'rain' || T.weather === 'storm') && X.snow();
   /* how likely each kind of sky is: fair, a breeze, rain, and the rest squalls; and fog first thing */ const SKY = [[.52, .76, .94, .16], [.64, .88, .97, .08], [.42, .70, .92, .26], [.48, .66, .95, .10]]; X.sky = () => SKY[S() ? X.i() : 0];

@@ -1,8 +1,8 @@
 /* What Ash gives him for the wall at home, once they are friends: the one being played, stood at the rail, and the best fish so far, with its name on a card underneath.
-   They hang on the chimney wall, on the side nearer the door. When something better has been caught she comes round overnight and paints that instead. S().easel: { sp, cm, fresh } */
+   They hang on the chimney wall, one on each side of it. When something better has been caught she comes round overnight and paints that instead. S().easel: { sp, cm, fresh } */
 'use strict';
 W.gallery = (() => {
-  const A = {}, G = W.gfx, S = () => W.store.S, D = W.data, X = 4.2, made = {}, PW = 16, PF = 15, PM = 14, AT = { catch: [1.60, 1.66], me: [2.52, 1.70] };
+  const A = {}, G = W.gfx, S = () => W.store.S, D = W.data, X = 4.2, made = {}, PW = 16, PF = 15, PM = 14, AT = { catch: [2.06, 1.66], me: [-2.02, 1.68] };
   const has = () => { const s = S(); return !!s && (s.story.flags.fr_ash || 0) >= 2; };
   /* the one he would be proudest of: whatever would have fetched the most */ A.best = () => { const b = S().book; let m = null, v = 0; for (const sp in b) { const p = D.price({ sp, kg: b[sp].kg, q: b[sp].q }); if (p > v) { v = p; m = { sp, cm: Math.round(b[sp].cm) }; } } return m; };
   A.hang = fresh => { const s = S(), b = A.best(); if (b && (!s.easel || s.easel.sp !== b.sp || s.easel.cm !== b.cm)) s.easel = { ...b, fresh: fresh ? 1 : 0 }; };

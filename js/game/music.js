@@ -29,7 +29,7 @@ W.music = (() => {
     cur = { C, name, g, all, over, t0, from, k: 0 }; M.name = name; keep(); return true;
   };
   /* how much of the second one: 0 to 1 */
-  M.over = k => { if (!cur || !cur.over || cur.k === k) return; cur.k = k; const t = cur.C.currentTime, r = SET[SET[cur.name].over].v / SET[cur.name].v; cur.over.g.gain.setTargetAtTime(k * r, t, k ? .35 : 1.1); };
+  M.over = (k = 0) => { if (!cur || !cur.over || cur.k === k) return; cur.k = k; const t = cur.C.currentTime, r = SET[SET[cur.name].over].v / SET[cur.name].v; cur.over.g.gain.setTargetAtTime(k * r, t, k ? .35 : 1.1); };
   /* the sound system is about to be thrown away: remember where we were */
   M.drop = () => { if (cur) { resume = { name: cur.name, p: M.at() }; for (const p of cur.all) try { p.s.stop(); } catch (e) { } } cur = null; M.name = ''; };
   M.hush = (secs = .6) => stop(secs); M.forget = name => { delete left[name]; }; Object.defineProperty(M, 'cur', { get: () => cur }); M.tapes = TAPE;

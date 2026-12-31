@@ -57,6 +57,10 @@ W.chars = (() => {
     freeHands() { this.ik.L.tw = this.ik.R.tw = 0; }
     /* the flat of the right hand up at the brow, to keep the sun out of the eyes. It goes wherever the head does */
     shade() { const M = this.W[4]; if (!M) return; const at = p => m4.pt(M, v3.sub(p, this.k.bp[4])), h = this.ik.R; this.hand('R', at([-.186, 1.034, .176]), 7); h.dir = m4.dir(M, v3.norm([.62, .62, .28])); h.up = m4.dir(M, v3.norm([.10, .42, -1])); h.pole = [-1, -.28, -.10]; this.give = 1.12; }
+    /* the right hand held out to somebody. t: for how long: it goes up and down with the other one, as they do */
+    offer(t) { const k = this.k, sh = this.W[8] ? m4.pos(this.W[8]) : k.bp[8], h = this.ik.R, y = t > .16 && t < 1 ? Math.sin((t - .16) * 17) * .030 * Math.min(1, (1 - t) * 4) : 0; this.hand('R', v3.add(v3.mad(sh, v3.norm([.24, -.15, 1]), (k.U + k.F) * .97), [0, y, 0]), 16); h.dir = v3.norm([.10, .10, 1]); h.up = [0, 1, 0]; }
+    /* and up to the chin, to think it over. It goes wherever the head does */
+    chin() { const M = this.W[4]; if (!M) return; const k = this.k, hz = this.hz, h = this.ik.R; this.hand('R', m4.pt(M, v3.sub([-.050 * hz, k.hc - k.hr * .80 - .085 * hz, k.ho[2] + k.hr * .80 + .012], k.bp[4])), 8); h.dir = m4.dir(M, v3.norm([.34, .92, -.16])); h.up = m4.dir(M, v3.norm([-.86, .34, .36])); h.pole = [-.55, -.80, .10]; }
     toModel(w) { return m4.pt(m4.inv(this.base), w); }
 
     /* ---- the outside of the body ---- measured from the sculpt: how far it is from the middle at every height, all the way round */
@@ -143,7 +147,7 @@ W.chars = (() => {
 
     /* ---- what he does with his hands when he has nothing in them ---- a habit or two for everybody. Each is a place on their own body, so it fits whoever has it */
     style(dt, sat) {
-      const y = this.sty, H = HABIT[this.look.split('#')[0]] || ['easy'], idle = (this.w.idle || 0) > .85 && this.sp < .08 && !this.feet && !this.asleep && this.cur === 'idle'; let n = 'easy'; if (sat > .5) n = this.cur === 'bed' ? 'front' : this.cur === 'sit' ? 'lap' : 'easy'; else if (idle && !(this.tkw > .3)) { y.t -= dt; if (y.t < 0) { y.i = (y.i + 1) % H.length; y.t = rnd(7, 14); } n = H[y.i]; } else if (this.cur === 'wave') n = 'wave'; else if (this.cur === 'hang') n = 'hip'; else if (this.cur === 'lookout') n = 'left'; else if (this.tkw > .3 && this.cur === 'idle') n = 'tell';
+      const y = this.sty, H = HABIT[this.look.split('#')[0]] || ['easy'], idle = (this.w.idle || 0) > .85 && this.sp < .08 && !this.feet && !this.asleep && this.cur === 'idle'; let n = 'easy'; if (sat > .5) n = this.cur === 'bed' ? 'front' : this.cur === 'sit' ? 'lap' : 'easy'; else if (idle && !(this.tkw > .3)) { y.t -= dt; if (y.t < 0) { y.i = (y.i + 1) % H.length; y.t = rnd(7, 14); } /* hab: what they have been told to do with them */ n = this.hab || H[y.i]; } else if (this.cur === 'wave') n = 'wave'; else if (this.cur === 'hang') n = 'hip'; else if (this.cur === 'lookout') n = 'left'; else if (this.tkw > .3 && this.cur === 'idle') n = 'tell';
       y.n = n; for (const s of ['L', 'R']) { const h = y[s] || (y[s] = { w: 0 }), q = REST[n] && REST[n](this, s, s === 'L' ? 1 : -1); if (q) { const a = 1 - Math.exp(-6 * dt); h.pole = q.pole; if (h.w < .02) Object.assign(h, q); else { h.p = v3.lerp(h.p, q.p, h.n === n ? 1 : a); if (q.dir) { h.dir = h.dir ? v3.lerp(h.dir, q.dir, a) : q.dir; h.up = h.up ? v3.lerp(h.up, q.up, a) : q.up; } if (v3.dist(h.p, q.p) < .01) h.n = n; } if (h.w < .02) h.n = n; h.tw = q.w ?? 1; } else h.tw = 0; h.w = damp(h.w, h.tw, 6, dt); if (h.w < .01 && !h.tw) h.w = 0; } }
 
     /* ---- faces: lids, eyes, brows and mouth each have a small life of their own ----

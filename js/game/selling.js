@@ -1,31 +1,29 @@
-/* Learning to run the stall. The first time it opens: what the four faces mean, and then one sale from beginning to end, with Bram on the other side of the counter.
-   He is patient, he always wants something, and he will not walk off. S().story.stall: nothing yet, 1..4 while learning, 9 when done. */
+/* Learning to run the stall, the way Nanny Pam always did it. She can't get down to the harbour yet, so she has left a note on the counter. After that it is Bram's turn: he is patient, he always wants something, and he will wait to be shaken hands with for as long as it takes.
+   S().story.flags.shake is there when it is done. Until then S().story.stall says how far he has got: 1 Bram is on his way or making his offer, 2 it is sold, 3 and what the people watching are for.
+   (A save from when he set the prices by hand has a 9 there and no flag. It gets the note as well, the next time the stall opens.) */
 'use strict';
 W.selling = (() => {
-  const L = { on: false }, S = () => W.store.S, U = () => W.ui, st = () => W.market.st, K = (t, k) => W.input.touch ? t : k; let faces = [], ft = 0, ask = 0, t = 0;
-  const n = () => S().story.stall || 0, set = k => { S().story.stall = k; t = 0; W.store.save(); };
+  const L = { on: false }, S = () => W.store.S, U = () => W.ui, st = () => W.market.st; let ask = 0, t = 0, early = false;
+  const n = L.n = () => S().story.flags.shake ? 9 : S().story.stall === 9 ? 0 : S().story.stall || 0, set = k => { S().story.stall = k; if (k === 9) S().story.flags.shake = 1; t = 0; W.store.save(); };
   const done = () => { L.on = false; set(9); };
-  const SHOW = [['like', 'Happy', 'They’re happy with the price'], ['dear', 'Not sure', 'It’s a bit expensive. They might offer you less'], ['high', 'Shocked', 'It’s WAY too expensive. Bring it down, quick'], ['meh', 'Not keen', 'They don’t want anything today']];
-  /* four faces that start straight and then make up their minds, over and over */
-  const card = () => { const px = U().short() ? 58 : 68; const b = U().learn('Reading your customers', 'Set a price for each fish, then watch the face above their head.', SHOW.map(q => ['<i class="fc"></i>', q[1], q[2]]), [['Show me', 'c', () => { faces = []; L.on = true; set(1); st().t = .3; }], ['Skip the lesson', 'l', () => { faces = []; done(); }]]); b.classList.add('faces'); ft = 0; faces = [...b.querySelectorAll('.fc')].map((e, i) => { const f = W.faces.make(SHOW[i][0], px, .5 + i * .35); e.append(f.el); return { f, k: SHOW[i][0], h: .5 + i * .35 }; }); };
-  L.again = () => { /* it is his lesson, so it is his stall */ if (W.keeper.on()) W.keeper.set(0); S().story.stall = 0; ask = 0; U().toast('Open your stall to start the lesson', 'shop'); };
-  L.open = () => { ask = 0; if (n() > 0 && n() < 9) S().story.stall = 0; L.on = false; };
-  L.shut = () => { faces = []; if (n() > 0 && n() < 9) S().story.stall = 0; L.on = false; document.querySelectorAll('.tapme').forEach(e => e.classList.remove('tapme')); };
-  /* Bram comes first, wants the best thing on the counter, and can be talked up a little */
-  L.who = () => { const N = W.people.all.bram; N.task = null; return N; };
-  L.wants = c => { const s = S(), f = s.fish.slice().sort((a, b) => W.market.price(b) - W.market.price(a))[0], p = W.market.price(f); st().ask[f.id] = p; Object.assign(c, { f, likes: true, loves: false, max: p * 1.12, haggles: true, low: .90, wait: 1e9, range: 1.45, lesson: 1 }); W.market.redraw(); };
-  const glow = q => { const e = q && document.querySelector(q); document.querySelectorAll('.tapme').forEach(x => { if (x !== e) x.classList.remove('tapme'); }); if (e) e.classList.add('tapme'); };
-  W.on('sold', () => { if (L.on && n() < 4) { L.on = true; set(4); } });
+  const NOTE = ['There’s a note on the counter. It’s Nanny Pam’s writing.', '“{Tam}, love. I ran this stall for thirty years, so listen to me.”', '“They’ll always start too low. Don’t say a word! Just wait, and they’ll go up all on their own.”', '“Watch their face. While they’re happy, you wait. When they start to fidget, they’ve nearly had enough. THAT’S when you shake on it.”', '“Leave it too long and they’ll go off in a huff. But look after them and they’ll stay for a natter, and nothing sells fish like a crowd.”', '“Bram’s always first in the queue, so try it on him. He’s lovely, and he’s hopeless at it. Love, Nanny Pam.”'];
+  L.again = () => { /* it is his lesson, so it is his stall */ if (W.keeper.on()) W.keeper.set(0); S().story.stall = 0; S().story.flags.shake = 0; U().toast('Open your stall to start the lesson', 'shop'); };
+  L.open = () => { ask = 0; if (n() < 9) S().story.stall = 0; L.on = false; };
+  L.shut = () => { if (n() < 9) S().story.stall = 0; L.on = false; glow(null); };
+  /* nobody else until he is ready for them */ L.wait = () => n() === 0 || n() === 2 || n() === 3;
+  /* Bram comes first, and wants the best thing on the counter */ L.who = () => { const N = W.people.all.bram; N.task = null; return N; }; L.wants = () => S().fish.slice().sort((a, b) => W.market.price(b) - W.market.price(a))[0];
+  const glow = q => { const e = q && document.querySelector(q); document.querySelectorAll('.tapme').forEach(x => { if (x !== e && x.id !== 'pack') x.classList.remove('tapme'); }); if (e) e.classList.add('tapme'); };
+  let huff = null; W.on('shaken', ({ c }) => { if (huff && W.story.tip === huff) W.story.tip = null; huff = null; if (L.on && n() === 1) { early = c.early; set(2); } });
+  /* and the first time anybody is kept waiting too long */ W.on('fedup', () => { const f = S().story.flags; if (f.fedup) return; f.fedup = 1; W.story.say('You waited too long, so that’s a silly offer. Take it, or let them storm off', 2.7); huff = W.story.tip; });
   /* once a tick, from the story: what to say along the bottom, or nothing */
   L.frame = dt => {
-    if (W.game.mode !== 'stall' || !st().on) return null; if (faces.length) { ft += dt; for (const q of faces) q.f.tick(dt); if (ft > 4.2) { ft = 0; for (const q of faces) q.f.turn(q.k, q.h); } }
-    if (!n()) { if (!U().card && !U().dialog && !U().panel && !U().block && (ask += dt) > .55) { ask = -1e9; card(); } return null; } if (n() > 4 || !L.on) return null;
-    t += dt; const c = st().cust, f = c && c.f, nm = f && W.market.low(f.sp), sel = f && st().sel === f.id, k = c && c.k, seen = !!(c && c.priced && (document.getElementById('offer') || k === 'high' && t > .6)); let hint = '', at = null;
-    if (n() === 1) { hint = !c || !c.priced ? 'Here comes <b>Bram</b>. Watch the bubble over his head' : `He likes the <b>${nm}</b>, and he’s happy with the price`; if (seen && t > 1 && (t2 += dt) > 3.2) { t2 = 0; set(2); } if (!seen) t2 = 0; }
-    else if (n() === 2) { if (!sel) { hint = `See what happens when it costs more. ${K('Tap', 'Click')} the <b>${nm}</b>`; at = '#sell .it.want .chip'; } else { hint = `Now ${K('tap', 'click')} <b>+</b> and watch his face`; at = '#sell .it.on .pm:last-of-type'; } if (k === 'dear' || k === 'high') set(3); }
-    else if (n() === 3) { if (k === 'high') { hint = `<b>That’s WAY too much!</b> Bring it down with <b>−</b> before he walks off`; at = sel ? '#sell .it.on .pm' : '#sell .it.want .chip'; } else if (k === 'dear') { hint = 'It’s a bit too much, so he’s made you an <b>offer</b>. Take it, meet in the <b>middle</b>, or lower your price'; at = '#offer .btn'; } else { hint = 'He’s happy again. <b>Sell</b> it to him'; at = '#offer .btn'; } }
-    else { hint = t < 3.6 ? '<b>Sold!</b> Some people want a bargain. Others will pay extra for their favourite' : 'Everybody likes different fish. <b>Watch their faces</b> and you’ll soon learn who likes what'; if (t > 8) { done(); U().toast('You’re ready to run the stall', 'shop', 1); } }
+    if (W.game.mode !== 'stall' || !st().on) return null; const free = !U().card && !U().dialog && !U().panel && !U().block;
+    if (!n()) { if (free && (ask += dt) > .9) { ask = -1e9; U().say('note', NOTE, () => { }, [{ t: 'Let’s sell some fish', cls: 'c', f: () => { L.on = true; set(1); st().t = .2; } }, { t: 'I know how this works', cls: 'l', f: done }]); } return null; }
+    if (n() > 3 || !L.on) return null; t += dt; const c = st().cust; let hint = '', at = null;
+    if (n() === 1) { if (!c || c.st !== 'up') hint = 'Here comes <b>Bram</b>. He’ll start low, so don’t shake on it yet'; else if (c.k !== 'dear') hint = 'He’s happy, so <b>keep waiting</b>. His offer goes up by itself'; else { hint = c.told ? 'Now he’s rocking on his heels, so he’s nearly had enough. <b>Shake on it!</b>' : 'He’s not so sure now. <b>Get ready…</b>'; at = c.told ? '.act.a0' : null; } }
+    /* (not over the sign with the handshake on it) */ else if (n() === 2) { hint = t < 1.45 ? '' : early ? '<b>Sold!</b> But he was still happy, so he’d have gone higher. Wait a bit longer next time' : '<b>Perfect!</b> That’s about as high as he’d go'; if (t > (early ? 5.4 : 4.4)) set(3); }
+    else { hint = 'Happy customers <b>stay to watch</b>. The more people there are round your stall, the higher the offers'; at = '#crowd'; if (t > 5.2) { done(); glow(null); /* one thing at a time */ if (!(W.story.tip && W.story.tip.t > 0) && S().fish.length) U().toast('You’re ready to run the stall', 'shop', 1); return null; } }
     glow(at); return { hint };
-  }; let t2 = 0;
+  };
   return L;
 })();

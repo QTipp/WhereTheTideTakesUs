@@ -191,3 +191,6 @@ h1,h2,h3{font-family:Bitter,Georgia,serif;font-weight:800;line-height:1.08;lette
 /* what a fish was, before he played it so well. The two of them and the price go on one line */
 #catch.brief.better{width:min(344px,46%)}.short #catch.brief.better{width:min(312px,46%)}.short #catch.brief.better .hd{gap:8px}.short #catch.brief.better img{width:66px;max-width:66px}
 .was{font-style:normal}.was::after{content:'';display:inline-block;border:4px solid transparent;border-left:6px solid #4d6a7c;border-right:0;margin:0 5px 0 7px;vertical-align:1px}
+/* one of the legends (js/game/legends.js): what is said about its trick, two marks on the bar for the rounds, the card, and its page in the book */
+#fw.lg.ok{background:#1c8a63;color:#fff}.legendary #fish .bar{position:relative}.legendary #fish .bar::before,.legendary #fish .bar::after{content:"";position:absolute;top:0;bottom:0;width:2.5px;margin-left:-1.2px;background:var(--paper);left:33.33%;z-index:1}.legendary #fish .bar::after{left:66.66%}
+#catch.legend .new{background:#7a58a8}#catch.legend h2{margin:1px 0 5px}.fishpic.dark{filter:brightness(0) opacity(.24)}

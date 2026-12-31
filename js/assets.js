@@ -17,5 +17,5 @@ W.assets = (() => {
   /* the closed and cupped hands were made for Tam; anyone else's are the same ones in their own skin */ const hand = (name, skin) => { if (!skin || skin === '247,201,164') return mesh(name); const id = name + skin; if (!cache[id]) { const k = raw(name), u = new Uint8Array(k.buf), c = skin.split(','); for (let i = 0; i < k.count; i++) for (let j = 0; j < 3; j++) u[i * 28 + 16 + j] = +c[j]; put(id, k); } return cache[id]; };
   /* a mesh made again with different colours (js/game/boatyard.js) */ const put = (name, k) => { const m = W.gfx.mesh({ pack: () => k }); m.verts = k.count; cache[name] = m; };
   /* what the painter needs to know about a fish */ const fish = sp => cache['u_' + sp] || (cache['u_' + sp] = Float32Array.from(W.BAKED['f_' + sp].meta.u));
-  return { mesh, person, raw, put, hand, fish };
+  return { mesh, person, raw, put, hand, fish, /* it won't be wanted again for a while */ forget: name => { delete cache[name]; } };
 })();

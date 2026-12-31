@@ -11,7 +11,7 @@ W.thief = (() => {
     const sp = D.roll(L), q = L.find(l => l[0] === sp); if (!q) return null; const b = D.make(sp, at, 1, .10); b.cm = Math.round(lerp(q[2], q[3], rnd(.45, 1)) * 10) / 10; b.kg = Math.round(D.weight(sp, b.cm) * rnd(.95, 1.06) * 100) / 100; return b;
   };
   /* is this one of the fish it could happen to? */
-  X.may = f => { const s = S(); return !!X.force || W.turns.on() && s.story.step >= 15 && !F.lesson && !F.force && !!s.book[f.sp] && !D.fish[f.sp].rare && f.kg < 4 && !W.night.on() && !W.tale.scene() && (!W.tale.wants || W.tale.wants() !== f.sp) && (!W.days.wants || W.days.wants() !== f.sp); };
+  X.may = f => { const s = S(); return f.legend ? false : !!X.force || W.turns.on() && s.story.step >= 15 && !F.lesson && !F.force && !!s.book[f.sp] && !D.fish[f.sp].rare && f.kg < 4 && !W.night.on() && !W.tale.scene() && (!W.tale.wants || W.tale.wants() !== f.sp) && (!W.days.wants || W.days.wants() !== f.sp); };
   /* how likely it is with this fish: not for the first few after the last time, then more with every one, up to one in five. The very first doesn't take so long. About once in a dozen fish, as it works out */
   X.odds = (n, first) => first ? n < 3 ? 0 : .16 : clamp((n - 4) * .022, 0, .20); const IDLE = .015;
   W.on('hooked', f => { X.on = X.left = null; F.prey = null; may = X.may(f); if (!may) return; const st = S().stats; st.since = (st.since || 0) + 1; plan = X.force || Math.random() < X.odds(st.since, !st.thieves) ? rnd(1.6, 3.2) : 0; });

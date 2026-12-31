@@ -1,0 +1,7 @@
+/* The four typefaces, kept with the game so that it looks the same with no internet. Bitter, Fira Sans, Caveat and Patrick Hand are open typefaces: assets/fonts/LICENSE.txt */
+@font-face{font-family:Bitter;font-weight:700 800;font-display:swap;src:url(../assets/fonts/bitter.woff2) format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:400;font-display:swap;src:url(../assets/fonts/firasans-400.woff2) format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:500;font-display:swap;src:url(../assets/fonts/firasans-500.woff2) format('woff2')}
+@font-face{font-family:'Fira Sans';font-weight:600;font-display:swap;src:url(../assets/fonts/firasans-600.woff2) format('woff2')}
+@font-face{font-family:Caveat;font-weight:600;font-display:swap;src:url(../assets/fonts/caveat.woff2) format('woff2')}
+@font-face{font-family:'Patrick Hand';font-weight:400;font-display:swap;src:url(../assets/fonts/patrickhand.woff2) format('woff2')}

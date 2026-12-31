@@ -56,7 +56,7 @@ W.title = (() => {
   U.title = on => { if (on) W.seasons.title(); else W.seasons.load();
     const o = $('title'); if (o) o.remove(); if (!on) { X.leave(); return; }
     const old = W.store.latest(), b = el('div'), lg = el('div', 'lg'), bs = el('div', 'bs'), row = el('div', 'mn'), first = document.querySelector('#load #logo'), from = first && place(first); b.id = 'title'; lg.append(LOGO.el()); LOGO.level = 1;
-    if (old) { bs.append(U.btn(`Continue <small>${old.who === 'nell' ? 'Nell' : 'Tam'}, day ${old.day}</small>`, 'c big', () => W.game.cont())); row.append(U.btn('New Game', 'l', W.saves.fresh), U.btn('Load Game', 'l', W.saves.list)); } else bs.append(U.btn('New Game', 'c big', W.saves.fresh));
+    if (old) { bs.append(U.btn(`Continue <small>${old.who === 'nell' ? 'Nell' : 'Tam'}, day ${old.day}</small>`, 'c big', () => W.game.cont())); row.append(U.btn('New Game', 'l', W.saves.fresh), U.btn('Load Game', 'l', W.saves.list)); } else { bs.append(U.btn('New Game', 'c big', W.saves.fresh)); if (W.offline.fresh()) row.append(U.btn('Restore a Back-Up', 'l', () => W.backup.restore())); }
     row.append(U.btn('Settings', 'l', () => U.open('set')));
     bs.append(row); b.append(lg, bs);
     $('over').appendChild(b);

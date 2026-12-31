@@ -77,4 +77,5 @@ const hex = h => { if (typeof h !== 'string') return h; const n = parseInt(h.rep
 const mixc = (a, b, t) => v3.lerp(hex(a), hex(b), t);
 
 /* tiny event bus: audio, UI and story listen, gameplay emits */
+/* what to put after the name of a file that is fetched while playing, so that a phone never mixes one version with another. The version that is put together for the web has a list (window.PACK: js/game/offline.js) */ W.mark = f => window.PACK && PACK.files[f] ? '?v=' + PACK.files[f] : '';
 W.on = (() => { const m = {}; W.emit = (e, d) => (m[e] || []).forEach(f => f(d)); return (e, f) => (m[e] = m[e] || []).push(f); })();

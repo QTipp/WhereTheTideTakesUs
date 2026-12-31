@@ -28,7 +28,7 @@ W.visitors = (() => {
     let best = null, m = 13; for (const [a, b] of sw.map) { const t = (c[0] * a[0] + c[1] * a[1] + c[2] * a[2]) / (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); if (t < .50 || t > 1.4) continue; const e = Math.hypot(c[0] - a[0] * t, c[1] - a[1] * t, c[2] - a[2] * t) + Math.abs(1 - t) * 9; if (e < m) { m = e; best = [b, t]; } } return best ? best[0].map(v => cap(v * best[1])) : c; };
   V.dye = (k, sw) => { if (!sw) return; const u = new Uint8Array(k.buf), seen = new Map(); for (let i = 0; i < k.count; i++) { const o = i * 28 + 16, key = u[o] | u[o + 1] << 8 | u[o + 2] << 16 | (u[o + 5] & 31) << 24; let c = seen.get(key); if (!c) seen.set(key, c = V.tint([u[o], u[o + 1], u[o + 2]], sw, u[o + 5])); u[o] = c[0]; u[o + 1] = c[1]; u[o + 2] = c[2]; } };
   /* fetched once, quietly. If it cannot be had, the villagers do all the shopping, as they always did */
-  let asked = 0; V.load = () => { if (asked || V.ready) return; asked = 1; const e = document.createElement('script'); e.src = 'assets/visitors.js' + (window.STAMP || ''); e.onload = () => { V.ready = !!(W.BAKED && W.BAKED.v_post); }; e.onerror = () => { asked = 0; e.remove(); }; document.head.append(e); };
+  let asked = 0; V.load = () => { if (asked || V.ready) return; asked = 1; const e = document.createElement('script'); e.src = 'assets/visitors.js' + W.mark('assets/visitors.js'); e.onload = () => { V.ready = !!(W.BAKED && W.BAKED.v_post); }; e.onerror = () => { asked = 0; e.remove(); }; document.head.append(e); };
   V.pitch = id => who[id] && who[id].pitch; V.taste = id => who[id];
   V.face = id => { const n = W.people.all[id]; return who[id] ? `assets/img/${id}_${n ? n.way : 0}.webp` : `assets/img/${W.who.is(id)}.webp`; };
 

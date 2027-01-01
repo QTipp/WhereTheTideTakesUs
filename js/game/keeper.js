@@ -22,7 +22,7 @@ W.keeper = (() => {
   /* is he there to see it: ashore, on foot or with a line out from the pier */ const near = () => !W.player.indoor && (W.game.mode === 'walk' || W.game.mode === 'fish' && !W.game.fromBoat) && Math.hypot(W.player.p[0] - AT[0], W.player.p[2] - AT[2]) < 34;
   /* minutes going by, from main.js */ K.clock = dm => { if (k().till || !K.open()) K.jar(); if (!K.open()) return; next -= dm; if (next > 0 || C.n) return; const L = k().fish; if (!L.length) { next = 4; return; }
     if (near()) { if (!K.here()) { next = 2; return; } if (!W.visitors.ready) W.visitors.load(); else { if (U().dialog || U().panel) { next = 1; return; } if (come()) { next = gap() + 5; return; } } } next = gap(); if (!treat()) sell(pick(L)); W.store.save(); };
-  /* a good part of the day all at once, while he was asleep or up to his elbows in something */ K.pass = (a, b) => { if (!K.on()) return; let t = Math.max(a, 360) + next; b = Math.min(b, 1080); while (t < b && k().fish.length) { if (!treat()) sell(pick(k().fish)); t += next = gap(); } next = gap(); };
+  /* a good part of the day all at once, while he was asleep or up to his elbows in something */ K.pass = (a, b) => { if (!K.on()) return; let t = Math.max(a, 360) + next; b = Math.min(b, W.wishes.shuts()); while (t < b && k().fish.length) { if (!treat()) sell(pick(k().fish)); t += next = gap(); } next = gap(); };
 
   /* ---- somebody buying ---- they walk up, look, like it and take it. One at a time */
   const C = K.cust = { n: null, f: null, st: '', t: 0 };

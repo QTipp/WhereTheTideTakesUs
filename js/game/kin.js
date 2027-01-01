@@ -7,7 +7,7 @@ W.kin = (() => {
     ivo: { door: [9, -20.2], spots: [[5.6, 11, 28.6, -2.4, .15, 'idle'], [11, 14, -13.2, -3.2, .4, 'idle'], [14, 19.8, 36.4, -2.2, -.25, 'idle']] },
     kit: { door: [9, -20.2], spots: [[6, 10, -8.2, 6.4, 1.4, 'idle'], [10, 13, 4.2, -2.2, .1, 'idle'], [13, 17, -26.0, -9.4, .6, 'idle'], [17, 20, 22.2, -3.0, .1, 'idle']] },
     /* on her stool next to Sef's stall, mending things (firstboat.js); and at four o'clock, wherever he is */ yara: { door: [27, -20.6], spots: [[7.5, 12.5, 22.861, -9.935, .10, 'sit', .345], [12.5, 13.5, 22.4, -7.7, -.5, 'idle'], [13.5, 15.75, 22.861, -9.935, .10, 'sit', .345], [15.75, 16.5, 21.62, -10.35, -1.35, 'idle'], [16.5, 18.6, 22.861, -9.935, .10, 'sit', .345]] },
-    marnie: { door: [9, -20.2], spots: [[6.5, 11, -12.6, -2.6, .3, 'idle'], [11, 14, 17.0, -4.2, -2.6, 'idle'], [14, 18, -22.6, -9.8, -.6, 'idle']] },
+    marnie: { door: [9, -20.2], spots: [[6.5, 11, -12.6, -2.6, .3, 'idle'], [11, 14, 17.0, -4.2, -2.6, 'idle'], /* (next to the barrel, and not in it) */ [14, 18, -21.95, -8.85, -1.0, 'idle']] },
   };
   X.of = id => IDS.includes(id); let QQ = null; X.init = Q => { QQ = Q; if (X.ready) seat(); };
   const seat = () => { for (const id of IDS) if (QQ && !QQ[id]) QQ[id] = { id, kin: true, a: new W.chars.Person(id), d: DAY[id], p: [9, 1.5, -20.2], yaw: 0, hid: true, task: null, stuck: 0 }; };

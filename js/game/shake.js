@@ -120,6 +120,6 @@ W.shake = (() => {
   X.update = dt => { if (cutT > 0) cutT -= dt; const c = ST.cust; U().cls('calm', !ST.out && !X.ready()); U().cls('dealt', !!(c && c.st === 'deal') || ST.wide > 0); { const e = $('pack'); if (e) e.classList.toggle('tapme', !c && !S().fish.length && ST.sold > 0); } if (held()) return; shown(dt); watching(dt); if (ST.wide > 0) { wide(dt); /* and the next one steps up meanwhile */ if (!c && ST.wide > .35 && S().fish.length) return come(); if (!c) return; }
     if (c) { c.t += dt; turn(c, dt); go[c.st](c, dt); return; }
     /* the last one has gone */ if (!S().fish.length && ST.sold && !W.selling.on) { if (ST.out > 0) soldout(dt); else if ((ST.t -= dt) <= 0 && !sign && !coins.length) ST.out = 1e-4; return; }
-    if (!M.isOpen()) { U().toast('It’s six o’clock, so the market’s closing', 'sun'); return M.shut(); } if (W.selling.wait()) return; if ((ST.t -= dt) > 0) return; come(); };
+    if (!M.isOpen()) { U().toast(`It’s ${W.wishes.shuts() > 1080 ? 'half past seven' : 'six o’clock'}, so the market’s closing`, 'sun'); return M.shut(); } if (W.selling.wait()) return; if ((ST.t -= dt) > 0) return; come(); };
   return X;
 })();

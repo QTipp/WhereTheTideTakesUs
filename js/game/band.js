@@ -1,0 +1,52 @@
+/* The Merrow Harbour Band. Once there is a bandstand (wishkit.js) they are on it every evening that it's dry, from half past seven until a quarter past nine: Jory, with the squeezebox that lives under his bed; Nanny Pam, who sings; and Bram, who claps. Everybody else dances, as well as they can.
+     place(id)   where each of them stands for it: [x, z, which way they face]
+     play(D)     the same people, but in a scene (wishes.js): D is who is in it
+     on          they are playing, this minute
+   The tune is tools/music/t_band.py. Everything here keeps time with it, and Nanny Pam's mouth with what she is singing. */
+'use strict';
+W.band = (() => {
+  const X = { on: 0 }, G = W.gfx, T = W.world, K = W.wishkit, P = () => W.people, U = () => W.ui, clock = () => G.env.t;
+  /* a bar of it is two hops and two claps */ const BAR = X.BAR = 1.24, BEAT = BAR / 2, UN = BAR / 6;
+  /* how far into the tune they are. Without any music, by the clock */ const at = X.at = () => W.music.name === 'band' ? W.music.at() : clock() % 120;
+  /* what she sings, and when: the bars are the ones in t_band.py */ const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, tune = (bar, s) => { const L = []; let p = bar * 6; for (const m of s.split('|')) for (const w of m.trim().split(/\s+/)) { const [n, l] = w.split(':'), k = +(l || 1); if (n !== '-') L.push([p * UN, k * UN, STEP[n[0]] + (n.includes('#') ? 1 : 0)]); p += k; } return L; };
+  const VA = 'F#4:2 D4 A3:2 D4 | E4:2 F#4 G4:3 | F#4 G4 A4 F#4:2 D4 | E4:3 C#4:2 A3 | F#4:2 D4 A3:2 D4 | E4:2 F#4 G4:2 B4 | A4 G4 F#4 E4:2 C#4 | D4:6', VB = 'B4:2 A4 B4:3 | A4:2 F#4 D4:3 | G4:2 F#4 G4 A4 B4 | A4:6 | B4:2 A4 B4:3 | A4:2 F#4 G4:2 E4 | F#4 G4 F#4 E4:2 C#4 | D4:6', SONG = [...tune(10, VA), ...tune(18, VB), ...tune(34, VA), ...tune(42, VB)];
+  const mouth = t => { for (const [a, l, n] of SONG) if (t >= a - .03 && t < a + l) { const u = (t - a) / l; return { o: (.34 + .30 * ((n * 5) % 7) / 7 + .20 * (l > .5)) * sstep(-.12, .12, u) * sstep(1.02, .78, u), r: n % 2 ? .7 : .15, shut: l > 1 ? .9 * sstep(.1, .4, u) : 0, b: .3 + .05 * (n - 4) }; } return { o: 0, r: .3, shut: 0, b: .2 }; };
+
+  /* ================= what each of them does ================= a: the body. t: how far into the tune. All of it is over and above standing there */
+  const frac = x => x - Math.floor(x), fore = s => .5 + .5 * Math.sin(s), put = (a, dy, dx = 0, dz = 0) => { a.p = [a.p[0] + dx, a.p[1] + dy, a.p[2] + dz]; };
+  /* both feet off the ground twice in a bar, and never for long. AIR: how much of each beat */ const AIR = .46, hop = (t, h) => { const u = frac(t / BEAT); return u < AIR ? 4 * h * (u / AIR) * (1 - u / AIR) : 0; };
+  /* hands together on the beat */ const clap = (a, t, o = 1) => { const k = a.k, s = (.024 + .100 * o * Math.abs(Math.sin(PI * t / BEAT))) * a.hz, y = k.bp[5][1] - .13 * a.hz, z = k.bp[5][2] + (k.U + k.F) * .66; for (const [h, d] of [['L', 1], ['R', -1]]) { a.hand(h, [d * s, y, z], 18); a.ik[h].dir = v3.norm([-d * .10, 1, .45]); a.ik[h].up = [0, -.3, 1]; } };
+  /* side to side, one bar each way */ const sway = (a, t, k) => { a.lean = [k * Math.sin(PI * t / BAR), a.lean[1]]; };
+  /* one foot, by itself: the heel goes up and comes down on the beat */ const tap = (a, t, s = -1) => { const k = a.k, H = k.ank, b = k.ball, p = .42 * Math.pow(Math.abs(Math.sin(PI * t / BEAT)), 1.5), x = k.hx * 1.25, up = [0, H * Math.cos(p) + b * Math.sin(p), .05 + b - b * Math.cos(p) + H * Math.sin(p)], flat = [0, H, -.01]; a.feet = { L: [x, ...(s > 0 ? up : flat).slice(1)], R: [-x, ...(s > 0 ? flat : up).slice(1)], tL: s > 0 ? p : 0, tR: s > 0 ? 0 : p, yL: .16, yR: -.16 }; };
+  /* the squeezebox: out for a bar and in for a bar. X.hold is how he stands with it before they begin */ const both = (a, w) => { for (const [h, s] of [['L', 1], ['R', -1]]) { a.hand(h, [s * (w + .045), a.k.hc * .665, .245], 12); a.ik[h].dir = v3.norm([-s * .15, .35, 1]); a.ik[h].up = v3.norm([s, .1, 0]); } a.sqz = w; a.sqt = clock(); }; X.hold = a => both(a, .122 + .006 * Math.sin(clock() * 1.3));
+  /* Mum and Dad, round and round each other. They only ever turn while they are in the air */ const PAIR = [K.BP[0] + 2.265, K.BP[1] + 4.15], GAP = .345, spin = (a, t, s, y) => { const n = Math.floor(t / BEAT), u = frac(t / BEAT), f = (n + sstep(0, 1, Math.min(1, u / AIR))) * .42 + (s > 0 ? 0 : PI); a.p = [PAIR[0] + Math.sin(f) * GAP, y + hop(t, .050), PAIR[1] + Math.cos(f) * GAP]; a.yaw = wrapA(f + PI); a.pv = a.p.slice(); };
+  const ROLE = {
+    jory: (a, t) => { both(a, .125 + .085 * fore(PI * t / BAR)); sway(a, t, .10); tap(a, t, 1); },
+    edie: (a, t) => { a.sing = mouth(t); sway(a, t, .09); const s = Math.sin(PI * t / BAR); for (const [h, d] of [['L', 1], ['R', -1]]) { a.hand(h, [d * .20 + .05 * s, .66 + .03 * d * s, .20], 9); a.ik[h].dir = v3.norm([d * .35, .45, .8]); a.ik[h].up = v3.norm([d * .8, .4, -.3]); } },
+    bram: (a, t) => { clap(a, t); put(a, hop(t, .022)); sway(a, t, .05); },
+    amos: (a, t) => { clap(a, t, .7); sway(a, t, .07); },
+    nell: (a, t) => { clap(a, t); put(a, hop(t, .055)); }, tam: (a, t) => { clap(a, t); put(a, hop(t, .050)); },
+    ash: (a, t) => { const u = .5 - .5 * Math.cos(TAU * t / BEAT); put(a, hop(t, .060)); for (const [h, d] of [['L', 1], ['R', -1]]) { a.hand(h, [d * (.25 + .03 * u), a.k.hc * .95 + .07 * u, .14], 12); a.ik[h].dir = v3.norm([d * .25, 1, .2]); a.ik[h].up = [0, 0, -1]; } },
+    maud: (a, t) => { a.hab = 'hips'; tap(a, t); }, yara: (a, t) => { a.hab = 'hips'; tap(a, t); }, sef: (a, t) => { clap(a, t, .8); sway(a, t, .09); },
+    /* he is always a little behind */ ivo: (a, t) => { clap(a, t - .13); sway(a, t - .13, .05); },
+    kit: (a, t) => { spin(a, t, 1, T.ground(...PAIR).h); hold2(a, .66, .72); }, marnie: (a, t) => { spin(a, t, -1, T.ground(...PAIR).h); hold2(a, .78, .72); } };
+  const hold2 = (a, l, r) => { a.hand('L', [.195, a.k.hc * l, .27], 12); a.hand('R', [-.195, a.k.hc * r, .265], 12); for (const [h, d] of [['L', 1], ['R', -1]]) { a.ik[h].dir = v3.norm([-d * .25, .25, 1]); a.ik[h].up = v3.norm([d, .5, 0]); } };
+  const rest = a => { a.sing = null; a.hab = null; a.feet = null; a.freeHands(); };
+
+  /* ================= in a scene ================= */
+  X.play = D => { for (const k in D) if (ROLE[k]) { D[k].grip = a => ROLE[k](a, at()); if (k !== 'maud') D[k].mood = 1.4; } };
+  /* ================= of an evening ================= */
+  const [x0, z0] = K.BP, PLACE = X.PLACE = { bram: [x0 - 1.28, z0 + .55, .25], edie: [x0 - .10, z0 + 1.10, -.08], jory: [x0 + 1.16, z0 + .35, -.25], amos: [x0 - 3.25, z0 + 2.65, 2.2], nell: [x0 - 3.30, z0 + 4.05, 2.45], kit: [x0 + 1.98, z0 + 4.35, 2.19], marnie: [x0 + 2.55, z0 + 3.95, -.95], ash: [x0 + 4.3, z0 + 2.7, -2.1], maud: [x0 + 3.55, z0 + 1.95, -2.0], ivo: [x0 - 4.5, z0 + 3.1, 2.1], sef: [x0 + 5.3, z0 + 3.9, -2.2], yara: [x0 + 6.0, z0 + 3.5, -2.1] }, THREE = X.THREE = ['jory', 'edie', 'bram']; X.place = id => PLACE[id] || null;
+  const there = (n, p) => n && !n.hid && !n.home && !n.task && !n.thr && Math.hypot(n.p[0] - p[0], n.p[2] - p[1]) < .36, talking = id => { const d = U().dialog; return !!d && (d.who === id || d.sp === id); };
+  const busy = {}; X.tick = () => { const A = P().all, yes = W.wishes.band(); /* somebody has come to talk to one of the three: then there isn't any music until they have finished */ X.on = yes && THREE.every(k => there(A[k], PLACE[k]) && !talking(k)) ? 1 : 0;
+    for (const k in PLACE) { const n = A[k]; if (!n) continue; const go = X.on && there(n, PLACE[k]) && !talking(k) && !(n.bub && k !== 'kit' && k !== 'marnie') && ((k !== 'kit' && k !== 'marnie') || there(A.kit, PLACE.kit) && there(A.marnie, PLACE.marnie) && !talking('kit') && !talking('marnie')); if (!!busy[k] === !!go) continue; busy[k] = go; if (go) { /* the two who dance take hold of each other first */ const two = k === 'kit' || k === 'marnie', T0 = clock(); n.does = (n, a) => { if (n.wt > 0) n.wt = 0; const p = a.p, y = a.yaw; ROLE[k](a, at()); if (two) { const u = sstep(0, 1.3, clock() - T0); a.p = [lerp(p[0], a.p[0], u), a.p[1], lerp(p[2], a.p[2], u)]; a.yaw = y + wrapA(a.yaw - y) * u; } a.mood = k === 'maud' ? .5 : 1.3; }; if (k === 'jory') n.prop = n => box(n.a); } else { /* and stop where they are */ if (n.does && (k === 'kit' || k === 'marnie') && !n.hid && !n.home) { const q = n.a.p; if (Math.hypot(q[0] - n.p[0], q[2] - n.p[2]) < 1.2) { n.p = [q[0], T.ground(q[0], q[2]).h, q[2]]; n.yaw = n.a.yaw; } } n.does = n.prop = null; rest(n.a); } } };
+  /* near enough to hear it (audio.js) */ X.near = () => { const p = W.player.p, m = W.game.mode; return !!X.on && !W.player.indoor && (m === 'walk' || m === 'sail') && Math.hypot(p[0] - x0, p[2] - z0) < 32; };
+
+  /* ================= the squeezebox ================= six-sided, and older than he is */
+  const made = {}, mesh = (k, f) => made[k] || (made[k] = (() => { const g = new Geo(); f(g); return G.mesh(g); })()), E = (g, w, r) => g.at(m4.trs([0, 0, 0], 0, 0, PI / 2), g => g.lathe([[.001, -w], [r, -w], [r, w], [.001, w]], 6));
+  const end = g => { const Q = W.kit; Q.on(g, Q.P.gloss, '8a2f2a'); E(g, .024, .128); Q.on(g, Q.P.metal, 'e2ab45'); for (let i = 0; i < 5; i++) g.at([.026, .060 * Math.cos(i * 1.256), .060 * Math.sin(i * 1.256)], g => g.ball(.014, .014, .014, 7, 5)); g.tube([...Array(7)].map((_, i) => { const a = i / 6 * TAU; return [.022, Math.cos(a) * .116, Math.sin(a) * .116]; }), .005, 4, false); }, fold = c => g => { const Q = W.kit; Q.on(g, Q.P.cloth, c); g.at(m4.trs([0, 0, 0], 0, 0, PI / 2), g => g.lathe([[.094, -.5], [.122, 0], [.094, .5]], 6)); };
+  const box = X.box = a => { if (!a.base || !a.sqz || clock() - (a.sqt || 0) > .4) return; const w = a.sqz, y = a.k.hc * .665, n = 9, ol = v3.dist(m4.pos(a.base), G.cam.pos) < 9 ? .0016 : 0; for (const s of [1, -1]) G.draw(mesh('end', end), m4.mul(a.base, m4.trs([s * w, y, .270], 0, s > 0 ? 0 : PI, 0, 1.15)), { outline: ol }); for (let i = 0; i < n; i++) { const k = (i + .5) / n * 2 - 1; G.draw(mesh('fold' + i % 2, fold(i % 2 ? '2b4a66' : 'e9dcc0')), m4.mul(a.base, m4.trs([k * (w - .02), y, .270], 0, 0, 0, (w - .02) * 2 / n, 1.12, 1.12)), {}); } };
+  X.draw = () => { const n = P().all.jory; if (n && n.a) box(n.a); };
+  /* put away in the middle of it (main.js) */ X.stop = () => { X.on = 0; for (const k in busy) { const n = P().all[k]; if (busy[k] && n) { n.does = n.prop = null; rest(n.a); } busy[k] = false; } for (const k in P().all) { P().all[k].a.sing = null; P().all[k].a.sqz = 0; } W.player.person.sing = null; };
+  return X;
+})();

@@ -16,7 +16,7 @@ W.days = (() => {
   /* for the notes page */ X.note = () => { const s = S(); for (let n = 0; n <= AT; n++) { const d = X.of(s, n); if (d && d.when && !(n === 0 && X.over(s, d.id))) return ' ' + d.when(n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`) + '.'; } return ''; };
   /* ---- for tale.js ---- */
   X.now = s => { const d = today(s), t = s.tale; if (!d) { if (t.on && mine(t.on)) t.on = null; return null; } const q = st(s), key = d.id + s.year.y; if (q.key !== key) { q.key = key; q.n = 0; q.told = 0; if (mine(t.on)) t.on = null; } return d.beats[q.n] || null; };
-  X.step = s => { const d = today(s), q = st(s); if (!d) return; if (++q.n >= d.beats.length) done(s)[d.id] = s.year.y; };
+  X.step = s => { const d = today(s), q = st(s); if (!d) return; if (++q.n >= d.beats.length) { done(s)[d.id] = s.year.y; /* and for good: he may miss it another year (left.js) */ (q.been || (q.been = {}))[d.id] = 1; } };
   /* its name, on the same chart that the chapters have, before anybody says a word about it */ X.due = () => { const s = S(), d = today(s); return !!d && st(s).card !== d.id + s.year.y && s.min > 240 && s.min < d.till; }; X.show = () => { const s = S(), d = today(s); st(s).card = d.id + s.year.y; W.store.save(); return W.plates.scroll(d.name, 'Today'); };
   /* fair weather for it, whatever it was going to do */ X.sky = (day, h) => { const s = S(); if (!s || !s.year) return null; const d = X.of(s, day - s.day); return d && d.sky ? d.sky(h, s) : null; };
   /* a fish that somebody wants today */ X.wants = () => { const s = S(), d = s && s.story.step >= 15 && today(s), b = d && d.beats[st(s).n]; return b && b.wants && A.on(b.id) ? b.wants : null; };

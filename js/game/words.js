@@ -10,10 +10,13 @@
 'use strict';
 W.words = (() => {
   const X = {}, S = () => W.store.S, wx = () => W.world.weather, hr = () => S().min / 60, wet = () => W.seasons.wet(), snow = () => W.seasons.snowing(), fog = () => wx() === 'fog', early = () => hr() < 7.5, late = () => hr() > 17, home = k => () => !!S().home[k], ch = (a, b = 99) => () => { const c = W.tale.ch(); return c >= a && c <= b; }, season = k => () => W.seasons.now() === k, /* Sef's wife, once she has come */ yara = () => !!S().tale.yara, /* only while Mum and Dad are still away */ before = f => () => f() && W.tale.ch() < 7, boat = f => () => f(S().boat),
-    /* the last chapter: only once something in it has happened, or only until it does */ at8 = id => { const t = S().tale, L = W.tale.beats, i = k => L.findIndex(b => b.id === k); return t.at === 'end' && t.eight || t.at !== 'end' && i(t.at) > i(id); }, past = id => () => at8(id), until = id => () => W.tale.ch() === 8 && !at8(id), did = id => W.tale.did(id);
+    /* the last chapter: only once something in it has happened, or only until it does */ at8 = id => { const t = S().tale, L = W.tale.beats, i = k => L.findIndex(b => b.id === k); return t.at === 'end' && t.eight || t.at !== 'end' && i(t.at) > i(id); }, past = id => () => at8(id), until = id => () => W.tale.ch() === 8 && !at8(id), did = id => W.tale.did(id), /* what's left to find, and who wrote it all down (left.js) */ listed = () => !!(S().left && S().left.told);
   X.of = {
     /* ================= the other twin ================= the older one, by four minutes, and never lets it go */
     nell: {
+      now: [
+        { t: ['Did you find my list? It’s in your bag. There’s a box to tick for every single thing we haven’t done.', ['tam', 'Even making friends?'], 'ESPECIALLY making friends.'], when: () => listed() },
+      ],
       line: [
         { c: 2, t: ['So you took Patience out on your own! How was it?', ['tam', 'Terrifying.'], 'Seriously?', ['tam', 'Don’t tell Gramps.'], 'I won’t…', 'For what it’s worth, I’d have been terrified too.'] },
         { c: 2, t: ['Don’t stare at the water. Watch the float. When it goes under, that’s when you pull.', ['tam', 'Since when are you the expert?'], 'Since Dad taught me. He said I was a natural.', ['tam', 'He said that to me too.'], 'Yeah, but he meant it with me.'] },
@@ -53,6 +56,8 @@ W.words = (() => {
         { t: ['It gets dark so early now. I like it, though. All the windows light up, and you can be nosy.'], when: season('autumn') },
         { t: ['I built a snowman. He’s got Gramps’s beard, and Gramps’s hat.', ['tam', 'Does Gramps know?'], 'He will when his head gets cold.'], when: season('winter') },
         { t: ['My fingers were so cold that I gave somebody too much change. I’m calling it kindness.'], when: season('winter') },
+        { t: ['I ticked something off my list today!', ['tam', 'What was it?'], '“Make a list.”'], when: () => listed() },
+        { t: ['I ruled every line on that list myself.', ['tam', 'Some of them are wavy.'], 'I was on a BOAT!'], when: () => listed() },
       ],
       again: ['You again.', 'What? Miss me already?', 'Did you forget something?', 'Still the oldest, by the way.'],
       like: ['For me? OK, you’re officially my favourite {brother}.', 'Yes! So you DO listen to me!', 'You remembered… that’s actually really nice of you.'],

@@ -79,6 +79,8 @@ W.world = (() => {
       if (!hit) break; } return [x, z]; };
   /* is there a wall between these two? What either of them is standing on doesn't count: only stone with water on both sides of it */
   T.cut = (ax, az, bx, bz, line = 0) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .4) || 1; let s = 0; for (let i = 0; i <= n; i++) { const t = i / n, q = T.stony(ax + (bx - ax) * t, az + (bz - az) * t, 0, line); if (s === 0 && !q) s = 1; else if (s === 1 && q) s = 2; else if (s === 2 && !q) return true; } return false; };
+  /* is there a wall or a pier right across the way from here to there? Not counting any he is on himself (own: T.onto) */
+  T.barred = (ax, az, bx, bz, own = 0) => { const P = [ax, az], D = [bx - ax, bz - az]; for (let i = 0; i < SOLID.length; i++) { if (own >> i & 1) continue; const r = SOLID[i]; let a = 0, b = 1; for (let k = 0; k < 2; k++) { const lo = r[k * 2] - P[k], hi = r[k * 2 + 1] - P[k]; if (Math.abs(D[k]) < 1e-6) { if (lo > 0 || hi < 0) a = 2; continue; } const u = lo / D[k], v = hi / D[k]; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } if (a < b) return true; } return false; };
   /* how high something has to be here, to go over the edge of it and not through: nothing out on the water, and all of it by the time it gets there */
   T.brink = (x, z) => { let h = -9; for (const r of SOLID) { const e = Math.max(r[0] - x, x - r[1], r[2] - z, z - r[3]); if (e < .5) h = Math.max(h, lerp(-.3, r[4], sstep(.5, .06, e))); } return h; };
 

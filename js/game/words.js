@@ -10,7 +10,7 @@
 'use strict';
 W.words = (() => {
   const X = {}, S = () => W.store.S, wx = () => W.world.weather, hr = () => S().min / 60, wet = () => W.seasons.wet(), snow = () => W.seasons.snowing(), fog = () => wx() === 'fog', early = () => hr() < 7.5, late = () => hr() > 17, home = k => () => !!S().home[k], ch = (a, b = 99) => () => { const c = W.tale.ch(); return c >= a && c <= b; }, season = k => () => W.seasons.now() === k, /* Sef's wife, once she has come */ yara = () => !!S().tale.yara, /* only while Mum and Dad are still away */ before = f => () => f() && W.tale.ch() < 7, boat = f => () => f(S().boat),
-    /* the last chapter: only once something in it has happened, or only until it does */ at8 = id => { const t = S().tale, L = W.tale.beats, i = k => L.findIndex(b => b.id === k); return t.at === 'end' && t.eight || t.at !== 'end' && i(t.at) > i(id); }, past = id => () => at8(id), until = id => () => W.tale.ch() === 8 && !at8(id), did = id => W.tale.did(id), /* what's left to find, and who wrote it all down (left.js) */ listed = () => !!(S().left && S().left.told);
+    /* the last chapter: only once something in it has happened, or only until it does */ at8 = id => { const t = S().tale, L = W.tale.beats, i = k => L.findIndex(b => b.id === k); return t.at === 'end' && t.eight || t.at !== 'end' && i(t.at) > i(id); }, past = id => () => at8(id), until = id => () => W.tale.ch() === 8 && !at8(id), did = id => W.tale.did(id), /* what's left to find, and who wrote it all down (left.js) */ listed = () => !!(S().left && S().left.told), /* what whoever is played has on (wear.js) */ inn = (...L) => () => L.some(k => W.wear.wears(k)), /* Maud's cat, once he has made friends with it: how good friends (cat.js) */ cat = (n = 0) => () => W.cat.here() && W.cat.met() && W.cat.level() >= n;
   X.of = {
     /* ================= the other twin ================= the older one, by four minutes, and never lets it go */
     nell: {
@@ -56,8 +56,6 @@ W.words = (() => {
         { t: ['It gets dark so early now. I like it, though. All the windows light up, and you can be nosy.'], when: season('autumn') },
         { t: ['I built a snowman. He’s got Gramps’s beard, and Gramps’s hat.', ['tam', 'Does Gramps know?'], 'He will when his head gets cold.'], when: season('winter') },
         { t: ['My fingers were so cold that I gave somebody too much change. I’m calling it kindness.'], when: season('winter') },
-        { t: ['I ticked something off my list today!', ['tam', 'What was it?'], '“Make a list.”'], when: () => listed() },
-        { t: ['I ruled every line on that list myself.', ['tam', 'Some of them are wavy.'], 'I was on a BOAT!'], when: () => listed() },
       ],
       again: ['You again.', 'What? Miss me already?', 'Did you forget something?', 'Still the oldest, by the way.'],
       like: ['For me? OK, you’re officially my favourite {brother}.', 'Yes! So you DO listen to me!', 'You remembered… that’s actually really nice of you.'],
@@ -459,6 +457,57 @@ W.words = (() => {
       like: ['That’s my favourite! You remembered!', 'It’s beautiful. Oh, I’ve missed you.'],
       kind: ['That’s dinner sorted! With vegetables. Don’t make that face.', 'Thank you, love. Now go and wash your hands. You stink.'],
     },
+  };
+  /* more of `talk`. A saved game knows what it has heard by where it comes in the list, so whatever is written later has to go on at the end, and the wish list puts its own there first (wishes.js, which adds these as well): what's left to find, what the twins have on, and the cat */
+  X.more = {
+    nell: [
+      { t: ['I ticked something off my list today!', ['tam', 'What was it?'], '“Make a list.”'], when: () => listed() },
+      { t: ['I ruled every line on that list myself.', ['tam', 'Some of them are wavy.'], 'I was on a BOAT!'], when: () => listed() },
+      { t: ['We match!', ['tam', 'We’re twins. We always match.'], 'Not like THIS!'], when: () => W.wear.ALL.some(k => W.wear.both(k)) },
+      { t: ['Did you feed the cat?', ['tam', 'Yes. Did you?'], 'Define “feed”.', ['tam', '{Nell}. How many?'], '… four.'], when: cat(1) },
+    ],
+    bram: [
+      { t: ['Nice hat! I sat on that.', ['tam', 'I know you did.'], 'You’re welcome.'], when: () => W.wear.wears(3) && W.who.me() === 'tam' },
+      { t: ['That cat’s outside my kitchen every day, at twelve o’clock on the dot.', 'I go out there, and I tell it that it’s not getting anything…', '… and then I give it a herring.'], when: cat() },
+    ],
+    maud: [
+      { t: ['Look at you! Bone dry.', ['tam', 'It hasn’t rained.'], 'Doesn’t matter. You’re READY.'], when: () => W.wear.wears(1) && !wet() },
+      { t: ['There were whiskers in my varnish this morning.', ['tam', 'So the cat slept here?'], 'It’s not my cat.', '… it’s got one cushion. ONE.'], when: cat() },
+    ],
+    jory: [
+      { t: ['Captain.', ['tam', 'Harbourmaster.'], '…', 'I could do this all day.'], when: inn(4) },
+      { t: ['That cat inspects the quay every morning. Left to right, and back again.', 'I saluted it once. Just in case.'], when: cat() },
+    ],
+    sef: [
+      { t: ['You are dressed for the rain, so now it will not rain. This is how it works.', 'Thank you! I have just washed my socks.'], when: () => W.wear.wears(1) && !wet() },
+      { t: ['The cat has stolen my best feather. It sat down in front of me, with the feather in its mouth, and it looked at me.', 'I have caught fish as big as a door. I did not win this fight.'], when: cat() },
+    ],
+    ash: [
+      { t: ['You’re WEARING them! Turn round! Turn round AGAIN!', ['tam', 'I’m getting dizzy.'], 'That’s the stripes!'], when: inn(3) },
+      { t: ['I tried to paint the cat. It sat still for a whole HOUR while I mixed the colours!', 'Then I picked up my brush, and it left.', ['tam', 'So what did you paint?'], 'It’s a really nice painting of a wall.'], when: cat() },
+    ],
+    amos: [
+      { t: ['I can hear that coat coming up the path. Squeak, squeak, squeak…', 'It’s a good sound. It means that somebody’s dry.'], when: inn(1) },
+      { t: ['I sat down on something soft this morning, and it called me a very rude name.', ['tam', 'Cats can’t talk, Gramps.'], 'This one didn’t have to.'], when: cat(4) },
+    ],
+    edie: [
+      { t: ['Is that jumper still warm enough? Let me feel your hands…', 'Stone COLD! Where are your gloves?', ['tam', 'You haven’t knitted us any.'], '… pass me that wool.'], when: inn(2) },
+      { t: ['I’m not feeding that cat. I’ve got enough mouths to feed in this house.', ['tam', 'There’s a saucer by the door.'], 'That’s for… that’s…', 'It’s only a small one.'], when: cat(4) },
+    ],
+    ivo: [
+      { t: ['I… I like your coat.', ['tam', 'Thanks, Ivo!'], 'I practised saying that. All morning.'], when: inn(1, 4) },
+      { t: ['There was a fish on my boat this morning. I hadn’t caught it.', 'I think it was from the cat. I think it’s worried about me.'], when: cat() },
+    ],
+    yara: [
+      { t: ['Good boots.', ['tam', 'Thank you, Yara!'], 'I did not make them. But good.'], when: inn(1) },
+    ],
+    kit: [
+      { t: ['Permission to come aboard, Captain?', ['tam', 'We’re not on a boat, Dad.'], 'Permission to stand here, Captain?'], when: inn(4) },
+      { t: ['I told the cat my best joke this morning. It got up and left.', 'Your mum does that as well.'], when: cat() },
+    ],
+    marnie: [
+      { t: ['Stand still. Let me look at you…', 'I go away for a year and a half, and I come home to a pair of sailors!', ['tam', 'We learned it from you.'], '… come here.'], when: inn(1, 4) },
+    ],
   };
   /* ================= out in the boat together ================= called out from the front of the boat, so short */
   X.sea = {

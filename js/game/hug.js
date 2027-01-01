@@ -23,7 +23,7 @@ W.hug = (() => {
   const ease = k => k * k * (3 - 2 * k);
   /* q.both: two people at once, one in each arm */ X.hold = (c, o, q, dt) => {
     const k = ease(clamp(q.k ?? 1)), t = W.gfx.env.t, s = q.side || 1, sway = Math.sin(t * .95) * .020 * k * (Math.cos(c.yaw) < 0 ? -1 : 1);
-    c.hg = { ...q, bend: (q.bend || 0) * (.45 + .55 * k), lat: (q.lat || 0) * k, tilt: (q.tilt || 0) * k, turn: (q.turn || 0) * k, nod: (q.nod || 0) * k, sway, toe: (q.toe || 0) * k }; c.pose(q.down ? 'kneel' : 'hug'); c.give = 1.12; c.seat = 0;
+    c.hg = { ...q, bend: (q.bend || 0) * (.45 + .55 * k), lat: (q.lat || 0) * k, tilt: (q.tilt || 0) * k, turn: (q.turn || 0) * k, nod: (q.nod || 0) * k, sway, toe: (q.toe || 0) * k }; /* and a hat with a brim goes back, out of the way (chars.js) */ c.tip = k; c.pose(q.down ? 'kneel' : 'hug'); c.give = 1.12; c.seat = 0;
     if (!o.base || !c.W[8]) return; const inv = m4.inv(m4.trs(c.p, 0, c.yaw)), full = (c.k.U + c.k.F) * 1.10;
     for (const [h, d] of [['L', 1], ['R', -1]]) { if (q.both) o = q.both[h === 'L' ? 0 : 1]; const T = m4.mul(inv, o.base), [a1, y1, up] = q[h], sh = m4.pos(c.W[h === 'L' ? 5 : 8]), mv = h === 'R' ? (q.rub ? q.rub * Math.sin(t * 2.0) : 0) : 0, off = h === 'R' && q.pat ? .030 * Math.max(0, Math.sin(t * 9)) * (Math.sin(t * 1.5) > .2 ? 1 : 0) : 0;
       /* as far round as his arm will go, and no further */ const at = a => { const A = -d * a, r = A * PI / 180, tan = [-d * Math.cos(r), up, d * Math.sin(r)], L = W.chars.lie(o, A, y1 + mv, .004 + off * k + (1 - k) * .10, d, tan, c); return { p: m4.pt(T, L.p), dir: m4.dir(T, L.dir), up: m4.dir(T, L.up) }; };
@@ -31,7 +31,7 @@ W.hug = (() => {
       /* wide open, until there is somebody in them */ const S0 = c.k.bp[5], wide = [d * (S0[0] + (c.k.U + c.k.F) * .66), sh[1] - (c.k.U + c.k.F) * .10, sh[2] + (c.k.U + c.k.F) * .62], g = c.ik[h]; const p = v3.lerp(wide, b.p, k); c.hand(h, p, 14); g.dir = v3.norm(v3.lerp(v3.norm([d * .45, .25, 1]), b.dir, k)); g.up = v3.norm(v3.lerp([d * .3, 1, -.2], b.up, k)); const e = q.elbow || [.9, -.75, -.1]; g.pole = [d * e[0], e[1], e[2]]; }
   };
   /* eyes shut, and as happy as anybody gets */ X.face = (c, k = 1) => { c.asleep = k > .55 ? 1 : 0; c.lookT = null; };
-  X.done = c => { c.hg = null; c.asleep = 0; c.ik.L.pole = c.ik.R.pole = null; c.give = 0; };
+  X.done = c => { c.hg = null; c.tip = 0; c.asleep = 0; c.ik.L.pole = c.ik.R.pole = null; c.give = 0; };
   /* ---- anywhere, in the middle of a conversation ---- whoever is being played and id: they go to each other, hold on for a while, and then. o.say: something said into somebody's shoulder. o.with: two other people instead */
   X.now = (id, then, o = {}) => { if (o.fade) return W.ui.fade(() => X.now(id, then, { ...o, fade: 0, quick: 1 }));
     const N = W.night, K = N.kit, P = W.people.all, me = W.player, other = o.with || 'tam', n = P[id], q = other === 'tam' ? { p: me.p, a: me.person } : P[other], w = o.way || X.way(id, other), T = W.world, inn = me.indoor, h = p => inn ? 0 : T.ground(p[0], p[2], p[1] + .4).h; W.game.endTalk();

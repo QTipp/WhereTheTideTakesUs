@@ -70,6 +70,7 @@ W.audio = (() => {
   /* a tune for something that has happened */ const tune = (n, dB = -28, at) => play('j_' + n, dB, { still: 1, at });
   const later = d => ({ at: now() + d }), far = v => 20 * Math.log10(Math.max(v, 1e-4));
   const H = {
+    /* Maud's cat (cat.js), and how far off it is. Never loud */ ...(() => { const off = d => -1.15 * clamp((d || 0) - 1.4, 0, 16); return { meow: d => play('meow', -36 + off(d), { r: rnd(.94, 1.06) }), mrrp: d => play('mrrp', -35 + off(d)), munch: d => play('munch', -38 + off(d), { r: rnd(.9, 1.1) }), purr: () => play('purr', -33), catland: d => play('grass', -46 + off(d)) }; })(),
     /* the bubble itself */ bubble: () => play('pop', -34), react: ({ k, id }) => FACE[k] && FACE[k](bus.sfx, now() + .01, clamp(pitch(id), 120, 300)),
     oarsout: () => { play('creak', -41, { at: now() + .10, r: 1.2 }); play('knock', -36, { at: now() + .35 }); play('knock', -34, { at: now() + .62, r: .9 }); play('knock', -38, { at: now() + .70 }); }, oarsin: () => { play('knock', -36, { at: now() + .10 }); play('knock', -39, { at: now() + .24, r: .8 }); },
     stroke: e => { play('dip', -39 + 7 * e, { pan: rnd(-.25, .25) }); if (Math.random() < .55) play('creak', -45 + 5 * e, { r: 1.25 }); }, strokeend: e => play('drip', -44 + 6 * e, { at: now() + .06, pan: rnd(-.3, .3) }),

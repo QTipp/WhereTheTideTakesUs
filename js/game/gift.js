@@ -7,7 +7,7 @@
 W.gift = (() => {
   const X = {}, G = W.gfx, S = () => W.store.S, made = {}, mesh = (k, f) => { if (!made[k]) (made[k] = f()).name = k; return made[k]; }, box = []; let N = null;
   const NAMES = { shrimp: 'five shrimp', clapper: 'the Bell Clapper', bellrope: 'the Bell Rope', reel: 'a Geared Reel', line: 'Braided Line', hook: 'a Fine-wire Hook', lure: 'a Silver Lure', 'rod:old': 'Gramps’s Old Rod' };
-  X.name = k => NAMES[k] || (() => { const [t, id] = k.split(':'); if (t === 'keep') return W.keepsakes.IT[id].name; const d = W.data[t + 's'][id]; return `a ${d.name}`; })();
+  X.name = k => NAMES[k] || (() => { const [t, id] = k.split(':'); if (t === 'keep') return W.keepsakes.IT[id].name; if (t === 'wear') return W.wear.SETS[id].name; const d = W.data[t + 's'][id]; return `a ${d.name}`; })();
 
   /* ================= the things themselves ================= y: up from the fist that has it; z: towards us */
   const kit = f => { const g = new Geo(), Q = W.kit; f(g, Q, Q.P, (t, c) => Q.on(g, t, c)); return G.mesh(g); };

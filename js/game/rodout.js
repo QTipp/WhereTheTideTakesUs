@@ -101,7 +101,7 @@ W.rodout = (() => {
   /* the rod between his back and his hands, and the hands that move it. Called once his body has been placed for this frame */
   R.rig = dt => {
     const X = R.on, me = P.person; if (!X || X.w || X.c && !(X.u > 0)) return; const base = me.base, D = X.dir === 'out' ? OUT : IN, u = X.u, W2 = me.W[2], s = X.s || 0, S = F.slungS;
-    /* on his back */ const z0 = v3.norm(m4.dir(W2, [-.36, .93, 0])), p0 = v3.mad(m4.pt(W2, F.slungP), z0, -F.slungAt * S), o0 = v3.norm(m4.dir(W2, [0, 0, -1]));
+    /* on his back */ const sl = F.sling(me), z0 = v3.norm(m4.dir(W2, sl.v)), p0 = v3.mad(m4.pt(W2, sl.p), z0, -F.slungAt * S), o0 = v3.norm(m4.dir(W2, [0, 0, -1]));
     /* in front of him, just where he will hold it to fish */ const z1 = [0, Math.sin(X.el), Math.cos(X.el)], p1 = F.gripAt(me, 0, X.el, z1, dt);
     /* round his left side in between, clear of his arm and his ear, with the reel always on the outside */ let a0 = Math.atan2(p0[0], p0[2]); if (a0 < 0) a0 += TAU; const a1 = Math.atan2(p1[0], p1[2]), ang = lerp(a0, a1, s), w = Math.sin(PI * s), r = lerp(Math.hypot(p0[0], p0[2]), Math.hypot(p1[0], p1[2]), s) + .125 * w, p = [Math.sin(ang) * r, lerp(p0[1], p1[1], s) - .02 * w, Math.cos(ang) * r], k = 1 - s, d = v3.norm(v3.add(v3.add(v3.mul(z0, k * k), v3.mul([.30, 1.0, -.16], 2 * k * s)), v3.mul(z1, s * s))), o = v3.norm(v3.lerp(v3.lerp(o0, [Math.sin(ang), 0, Math.cos(ang)], clamp(s * 5)), v3.sub(v3.mul(z1, z1[1]), [0, 1, 0]), sstep(.75, 1, s)));
     F.face = m4.dir(base, [0, 0, 1]); F.rod.sc = lerp(S, 1, sstep(.1, .9, s)); F.y0 = v3.norm(m4.dir(base, v3.mul(o, -1))); if (F.strapped) { F.rod.d = v3.norm(m4.dir(base, d)); F.rod.defl = [0, 0, 0]; } F.spring(dt, m4.pt(base, p), v3.norm(m4.dir(base, d)), [0, 0, 0]);

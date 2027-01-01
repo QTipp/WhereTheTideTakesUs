@@ -23,7 +23,7 @@ It opens full screen. On an iPhone it keeps its own saved games, so back up the 
 
 ## Playing with no internet
 
-Open the game once while you're online and play for a minute or two. It saves itself to your device in the background (about 55 MB), and Settings says when it's ready. After that it works with no signal, and picks up new versions the next time you're online. On an iPhone, use the Home Screen version: Safari may clear a website's files if you don't visit it for a week.
+Open the game once while you're online and play for a minute or two. It saves itself to your device in the background (about 58 MB), and Settings says when it's ready. After that it works with no signal, and picks up new versions the next time you're online. On an iPhone, use the Home Screen version: Safari may clear a website's files if you don't visit it for a week.
 
 ## Running it yourself
 

@@ -34,7 +34,7 @@ W.home = (() => {
     /* somebody wants the shapes themselves, and perhaps nothing else */ if (only) { const L = [g, back, left, right, front, q.jamb, q.drape]; if (only === 'shapes') return L; only(L); }
     for (const m of H.meshes) G.free(m.m); const bk = { n: [0, 0, 1], o: [0, 0, -Z] }; H.meshes = [{ m: G.mesh(g) }, { m: G.mesh(back), ...bk }, { m: G.mesh(left), n: [1, 0, 0], o: [-X, 0, 0] }, { m: G.mesh(right), n: [-1, 0, 0], o: [X, 0, 0] }, { m: G.mesh(front), n: [0, 0, -1], o: [0, 0, Z] }, /* the sides of the way out: from in here, and from the garden when the door is open */ { m: G.mesh(q.jamb), n: [0, 0, -1], o: [0, 0, Z], both: 1 }, /* the curtains beside the door, with the daylight coming through them */ { m: G.mesh(q.drape), n: [0, 0, -1], o: [0, 0, Z], lit: 1 }]; H.key = key();
   };
-  H.build = build; H.camHit = () => false;
+  H.build = build; /* only if it isn't like that already */ H.fit = () => { if (H.key !== key()) build(); }; H.camHit = () => false;
   /* while something is being done to it (js/game/pass.js): the room without whatever is different about it, and everything that is different in pieces, the old and the new. k: which improvement. done() puts the finished room there instead */
   const ROOM = ['no', 'lights', 'flames', 'bedY', 'fire', 'chair', 'seat', 'rise', 'meshes', 'key'], room = () => { const q = { rects }; for (const k of ROOM) q[k] = H[k]; return q; }, put = q => { for (const k of ROOM) H[k] = q[k]; rects = q.rects; };
   H.apart = (k, name) => {

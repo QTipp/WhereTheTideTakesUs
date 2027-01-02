@@ -13,18 +13,42 @@ uniform sampler2D uNoise;
 vec3 sky(vec3 d){ float h=clamp(d.y,0.,1.); vec3 c=mix(uHor,uTop,1.-pow(1.-h,2.6)); float s=max(dot(d,uSun),0.), a=s*s*s, b=a*a, e=b*b, g=e*e; /* s to the 6th and to the 60th */
   float az=max(dot(normalize(d.xz+1e-4),uSunA),0.); c+=uGlow*(b*.35+g*g*e*.35+az*az*az*exp(-h*7.)*.4); return c; }`;
   /* how many metres of the village the shadow map takes in, each way: for low, medium and high */ const REACH = [20, 26, 32];
+  /* The sun that comes into the cottage by one of its windows (js/game/sunbeam.js has the rest of it). uSb: [0] which way the sun is, and how strong; [1] the window: how far out its wall is, how high the middle of it, and how far along, then how much of it one sees in the air; [2] half of how wide and how high it is, whether its wall has been left out so that we can see in, and whether that is the front one; [3] its colour; [4] and [5] whoever is standing in it, their feet and how tall they are */
+  const SUNF = `
+#define SUNIN
+#define SUNB(w,n) +sunIn(w,n)
+uniform vec4 uSb[6];
+/* how much of it gets to p: through four panes, and softer the further it has come */
+vec3 tw(vec3 v){ return uSb[2].w>.5?v.zyx:v; /* the window on the left looks along x and the front one along z */ }
+float beamAt(vec3 p,vec3 S){ float t=(uSb[1].x-p.x)/S.x; if(t<-.02) return 0.; vec2 d=abs(p.zy+S.zy*t-uSb[1].zy), h=uSb[2].xy; float e=.010+.026*t; if(d.x>h.x+e||d.y>h.y+e) return 0.; vec2 a=1.-smoothstep(-e,e,d-h), b=smoothstep(-.5*e,e+.02,d); return a.x*a.y*mix(b.x*b.y,1.,.6*smoothstep(.5,6.,t)); }
+float beam(vec3 p){ return beamAt(tw(p),tw(uSb[0].xyz)); }
+/* what that does to something that faces n. Anybody in the way of it leaves a soft shadow */
+vec3 sunIn(vec3 w,vec3 n){ if(uSb[0].w<=0.) return vec3(0.); vec3 S=uSb[0].xyz; float k=dot(n,S)*.85+.15; if(k<=0.) return vec3(0.); k*=beam(w+n*.01); if(k<=.002) return vec3(0.);
+ for(int i=4;i<6;i++){ vec4 a=uSb[i]; if(a.w<=0.) continue; vec2 q=a.xz-w.xz; float hh=dot(S.xz,S.xz), s=dot(q,S.xz)/hh; k*=1.-.80*smoothstep(.20,.55,s*sqrt(hh))*(1.-smoothstep(.13,.34,length(q-S.xz*s)))*(1.-smoothstep(a.w-.16,a.w+.10,w.y+S.y*s-a.y)); }
+ return uSb[3].rgb*(uSb[0].w*k); }
+/* the lit air between us and w. Where the line of sight goes into the light and where it comes out again can be worked out, so there is nothing to draw, and it has no edges and no layers. Right in front of us there is none, or it would be all over somebody whose face is the picture, and where the wall is missing it only begins further in */
+vec3 haze(vec3 c,vec3 w){ float K=uSb[1].w; if(K<=0.) return c; vec3 S=tw(uSb[0].xyz), C=tw(uCam), d=tw(w)-C; float L=length(d); d/=L; vec2 g=S.zy/S.x, o=C.zy-uSb[1].zy+g*(uSb[1].x-C.x), v=d.zy-g*d.x; v+=vec2(equal(v,vec2(0.)))*1e-5; vec2 h=uSb[2].xy, i0=(-h-o)/v, i1=(h-o)/v, lo=min(i0,i1), hi=max(i0,i1); float s0=max(max(lo.x,lo.y),0.), s1=min(min(hi.x,hi.y),L), x=(uSb[1].x-C.x)/(d.x==0.?1e-5:d.x); if(d.x*S.x<0.) s0=max(s0,x); else s1=min(s1,x); float l=s1-s0; if(l<=0.) return c;
+ float m=.5*(s0+s1), t=(uSb[1].x-C.x-d.x*m)/S.x, k=K*l*smoothstep(.3,3.4,m)*mix(1.-.45*smoothstep(0.,7.,t),smoothstep(.2,4.2,t),uSb[2].z)*(.42+.58*beamAt(C+d*m,S)); /* never so thick that one can't see through it, even looking all along it */ k*=.64/(.64+k); return c+max(mix(uSb[3].rgb,vec3(1.),.30)-c,0.)*k; }
+`;
   const LIGHT = `
 uniform sampler2DShadow uShadow; uniform vec4 uLp[8]; uniform vec3 uLc[8]; /* the shadow map. How dark its shadows are, how far apart its look-ups, whose shadows they are (0 the sun's, 1 the first lamp's: the fire in the cottage), and how much each thing is let off shading itself */ uniform vec4 uShK;
 /* scenery is looked up a couple of the map's dots out from its own surface and needs hardly any letting off, so that a shutter has a shadow, and a barrel's begins where the barrel does. People (SK) are let off a good deal more: no hard edges on a face */ float SB=.0012, SK=0.; float dark(vec3 w,vec3 n){ if(uShK.x<.01) return 1.; float ou=uOut*(1.-SK); vec4 h=uLVP*vec4(w+n*mix(.05,uShO,ou),1.); vec3 a=h.xyz/h.w, p=a*.5+.5; a=abs(a); if(max(max(a.x,a.y),a.z)>1.) return 1.;
   float s=0., e=uShK.y; p.z-=mix(SB*uShK.w,.0003,ou); s+=texture(uShadow,p+vec3(-e,-.4*e,0)); s+=texture(uShadow,p+vec3(e,.4*e,0)); s+=texture(uShadow,p+vec3(-.4*e,e,0)); s+=texture(uShadow,p+vec3(.4*e,-e,0));
   return mix(1.,mix(s*.25,1.,smoothstep(.85,1.,max(a.x,a.y))),uShK.x); }
 float shade(vec3 w,vec3 n){ return uShK.z>.5?1.:dark(w,n); }
-vec3 lamps(vec3 w,vec3 n){ vec3 c=vec3(0); if(uLp[0].w<=0.) return c; /* the nearest come first */ for(int i=0;i<8;i++){ if(uLp[i].w<=0.) continue; vec3 d=uLp[i].xyz-w; float l=length(d); float a=1.-l/uLp[i].w; if(a<=0.) continue; float k=max(dot(n,d/l)*.6+.4,0.)*a*a; k=k*.45+smoothstep(.10,.16,k)*.16+smoothstep(.3,.36,k)*.2; if(i==0&&uShK.z>.5) k*=dark(w,n); c+=uLc[i]*k; } return c; }`;
+#ifndef SUNB
+#define SUNB(w,n)
+#endif
+vec3 lamps(vec3 w,vec3 n){ vec3 c=vec3(0) SUNB(w,n); if(uLp[0].w<=0.) return c; /* the nearest come first */ for(int i=0;i<8;i++){ if(uLp[i].w<=0.) continue; vec3 d=uLp[i].xyz-w; float l=length(d); float a=1.-l/uLp[i].w; if(a<=0.) continue; float k=max(dot(n,d/l)*.6+.4,0.)*a*a; k=k*.45+smoothstep(.10,.16,k)*.16+smoothstep(.3,.36,k)*.2; if(i==0&&uShK.z>.5) k*=dark(w,n); c+=uLc[i]*k; } return c; }`;
   /* uMist: the sea mist on the title screen (js/game/title.js). It leaves alone whatever is within 16 m, and what it takes it turns into exactly the sky behind it */
   const FOGF = `/* bright colours ease off instead of burning out: from a, towards a+b */ vec3 knee(vec3 c,float a,float b){ return min(c,a)+b*(1.-exp2(max(c-a,0.)*(-1.4427/b))); }
 float cube(float x){ return x*x*x; }
 float veil(float l){ float k=max(l-16.,0.)*uMist; return 1.-exp(-k*k); }
-vec3 fog(vec3 c,vec3 w){ vec3 d=w-uCam; float l=length(d); d/=l; float f=1.-exp(-pow(l*uFog,1.35)); f+=(1.-f)*veil(l); return mix(c,sky(vec3(d.x,max(d.y,.015),d.z)),clamp(f*uOut,0.,1.)); }
+vec3 fog(vec3 c,vec3 w){
+#ifdef SUNIN
+ if(uOut<.5) return haze(c,w);
+#endif
+ vec3 d=w-uCam; float l=length(d); d/=l; float f=1.-exp(-pow(l*uFog,1.35)); f+=(1.-f)*veil(l); return mix(c,sky(vec3(d.x,max(d.y,.015),d.z)),clamp(f*uOut,0.,1.)); }
 vec4 fogq(vec3 w){ vec3 d=w-uCam; float l=length(d); d/=l; float f=1.-exp(-pow(l*uFog,1.35)); f+=(1.-f)*veil(l); return vec4(sky(vec3(d.x,max(d.y,.015),d.z)),clamp(f*uOut,0.,1.)); }`;
   /* the greens of the grass, darkest first, and what else changes with the time of year: js/game/seasons.js works them out. uSs: how much of it is spring, summer, autumn, winter */
   const GRASS = `
@@ -295,7 +319,7 @@ void main(){ int k=int(aB.w*127./16.+.5); bool blade=(k&1)==1, big=(k&4)==4; flo
 precision highp float; in vec2 q; in vec4 vFg; in vec3 vL; flat in vec4 vR; flat in vec4 vK; out vec4 o; ${GRASS} /* the way the grass lies, which is the way it mostly blows */ const vec2 LIE=vec2(.6,-.8);
 /* how far a spot is from a few drawn blades fanning out of one root */ float tuft(vec2 q,vec4 r,float bend,float wd){ float d=9., n=r.r>.55?5.:r.r>.2?4.:3.; for(float i=0.;i<n;i++){ float t=(i-(n-1.)*.5)/((n-1.)*.5), hh=(1.-.40*t*t)*(.80+.34*fract(r.g*7.+i*.37)), y=clamp(q.y/hh,0.,1.), cx=t*.15+(t*.42+bend)*y*y, w=wd*(1.-y*y)*(.62+.38*smoothstep(0.,.3,y)), v=max(q.y-hh,-q.y-.03*(1.-t*t)); d=min(d,max(abs(q.x-cx)-w,v)); } return d; }
 void main(){ if(vK.y<.5){ o=vec4(.02,.09,.05,smoothstep(1.,.50,length(q))*.20*vK.w*(1.-vFg.a)); return; } float px=fwidth(q.x)*1.1, y=clamp(q.y*1.05,0.,1.), a=smoothstep(px,-px,tuft(q,vR,vK.x,.078)); vec3 c=(vK.z>.5?mix(GR2*1.02,GR4,y):mix(GR0*.92,GR1,y))*vL, t=max(c-.84,0.)/.16; c=min(c,.84)+.16*(1.-exp(-t)); o=vec4(mix(c,vFg.rgb,vFg.a),a*vK.w); }`;
-  const FMAIN = d => HEAD + 'in vec3 vW,vN,vL; in vec4 vC;\n' + LIGHT + FOGF + (d.skin ? FACE : d.leg ? FISH + LEGC : d.room ? '\n#define fog(c,w) (c)\n' : d.still ? 'in vec4 vFg;\n#define fog(c,w) mix(c,vFg.rgb,vFg.a)\n' + FISH + TIMBER + BUILD : FISH + TIMBER + BUILD) + (d.land ? TURF : d.room ? '' : GRASS) + `
+  const FMAIN = d => HEAD + 'in vec3 vW,vN,vL; in vec4 vC;\n' + (d.land || d.town || d.leg ? '' : d.skin ? /* (hands and faces are pale already) */ SUNF.replace('+sunIn(w,n)', '+.60*sunIn(w,n)') : SUNF) + LIGHT + FOGF + (d.skin ? FACE : d.leg ? FISH + LEGC : d.room ? '\n#define fog(c,w) haze(c,w)\n' : d.still ? 'in vec4 vFg;\n#define fog(c,w) mix(c,vFg.rgb,vFg.a)\n' + FISH + TIMBER + BUILD : FISH + TIMBER + BUILD) + (d.land ? TURF : d.room ? '' : GRASS) + `
 flat in float vX; in float vR; in float vA; ${d.still ? 'const vec4 uTint=vec4(0.); const float uPass=0.; uniform float uOl; uniform vec3 uPath;' : 'uniform vec4 uSail; uniform vec4 uTint; uniform float uOl; uniform float uPass; uniform vec3 uPath;'} out vec4 o;
 void main(){
  vec3 n=normalize(vN); vec3 V=normalize(uCam-vW); vec3 al=vC.rgb; float em=vC.a;
@@ -457,14 +481,14 @@ void main(){ vec2 p=vW.xz, P=p+uSea; vec3 b=bed(p); float dep=vW.y-b.x; vec3 w=s
  float a=mix(.34,.985,smoothstep(.0,5.5,dep))+/* and from seven metres down, nothing at all: there is no sea bed any deeper than that (DEEP in js/world.js) */ .015*smoothstep(5.5,7.,dep)+fr*.4; a=clamp(max(a,fo),0.,1.); c=mix(c,fc,fo*.93);
  o=vec4(mix(c,vFg.rgb,vFg.a),a); }`;
   const FXV = HEAD + `layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; layout(location=2) in vec4 aU; out vec4 vC,vU; out vec3 vW; void main(){ vC=aC; vU=aU; vW=aP; gl_Position=uVP*vec4(aP,1.); /* a puff of dust counts as a little nearer than it is, or the wall behind would cut a straight edge into it */ if(aU.z>7.5){ vec4 q=uVP*vec4(aP+normalize(uCam-aP)*.42,1.); gl_Position.z=q.z/q.w*gl_Position.w; } }`;
-  const FXF = HEAD + FOGF + `in vec4 vC,vU; in vec3 vW; out vec4 o;
+  const FXF = HEAD + SUNF + FOGF + `in vec4 vC,vU; in vec3 vW; out vec4 o;
 /* seven round lumps, no two puffs alike: how far outside them a place is */ float lumps(vec2 q,float s){ q*=1.07; float d=length(q)-.66; for(int i=0;i<7;i++){ float f=float(i), k=fract(sin(f*12.9+s*78.2)*43758.5), a=(f+.55*(k-.5)+.3*sin(s*9.+f*2.4))*.8976+s*6.2832; d=min(d,length(q-vec2(cos(a),sin(a))*(.48+.13*fract(k*7.3)))-(.26+.13*k)); } return d; }
 void main(){ vec4 c=vC; float k=vU.z; vec2 q=vU.xy*2.-1.; float r=length(q);
  if(k<.5){} else if(k<1.5){ c.a*=smoothstep(1.,.55,r); } else if(k<2.5){ float n=texture(uNoise,vU.xy*.25+vU.w).r; float e=r+(n-.5)*.9; if(e>.86) discard; c.rgb*=.86+.2*smoothstep(-.1,.2,q.y+q.x*.5); c.a*=smoothstep(.9,.6,e); }
- else if(k<3.5){ /* (a grain nobody can see, or a big soft light would have rings in it) */ c.a*=pow(max(1.-r,0.),2.2); if(c.a>.0012) c.a=max(c.a+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.0075,0.); } else if(k<4.5){ c.a*=smoothstep(.12,.0,abs(r-.82)); } else if(k<5.5){ float a=abs(q.x)+pow(abs(q.y),.7); c.a*=smoothstep(1.,.2,a); } else if(k>8.5){ /* a leaf coming down, over and over: a pointed oval, seen edge on and flat by turns */ float sq=max(.16,abs(sin(uT*(2.2+1.6*fract(vU.w*7.3))+vU.w*40.))), y=q.y/sq, x=q.x, w=fwidth(x)+fwidth(y)*.3, d=abs(y)-.46*(1.-x*x)*(1.-.25*x); if(d>w||abs(x)>1.) discard; c.rgb*=mix(1.,.76,smoothstep(.09,.03,abs(y)))*(.86+.24*sq); c.a*=smoothstep(w,-w,d); } else if(k>7.5){ /* a puff of dust, cut out of paper: an ink line round it, shade underneath, and a curl drawn in the middle */ float d=lumps(q,vU.w), w=fwidth(d); if(d>w) discard; float sh=smoothstep(-.04-w,-.04+w,lumps(q+vec2(.13,-.21),vU.w)); float z=fract(vU.w*13.7); vec2 e=q-vec2(-.10+.22*z,.12-.2*fract(z*7.)); float t=fract(atan(e.y,z<.5?-e.x:e.x)/6.2832+z), l=abs(length(e)-(.12+.20*t)); float cu=step(.35,fract(z*3.1))*smoothstep(w+.026*t,.026*t-w*.2,l)*smoothstep(.08,.14,t)*step(t,.84); vec3 b=c.rgb; c.rgb=mix(b,b*vec3(.80,.80,.90),sh); c.rgb=mix(c.rgb,b*vec3(.64,.60,.68),cu*.7); float ink=.014+w*.9; c.rgb=mix(c.rgb,vec3(.27,.20,.24),smoothstep(-ink-w,-ink+w*.4,d)); c.a*=smoothstep(w*.7,-w*.7,d); }
+ else if(k<3.5){ /* (a grain nobody can see, or a big soft light would have rings in it) */ c.a*=pow(max(1.-r,0.),2.2); if(c.a>.0012) c.a=max(c.a+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.0075,0.); } else if(k<4.5){ c.a*=smoothstep(.12,.0,abs(r-.82)); } else if(k<5.5){ float a=abs(q.x)+pow(abs(q.y),.7); c.a*=smoothstep(1.,.2,a); } else if(k>9.5){ /* a speck in the sun: a dot, with a little light round it */ c.a*=.95*(1.-smoothstep(.20,.36,r))+.20*pow(max(1.-r,0.),2.2); } else if(k>8.5){ /* a leaf coming down, over and over: a pointed oval, seen edge on and flat by turns */ float sq=max(.16,abs(sin(uT*(2.2+1.6*fract(vU.w*7.3))+vU.w*40.))), y=q.y/sq, x=q.x, w=fwidth(x)+fwidth(y)*.3, d=abs(y)-.46*(1.-x*x)*(1.-.25*x); if(d>w||abs(x)>1.) discard; c.rgb*=mix(1.,.76,smoothstep(.09,.03,abs(y)))*(.86+.24*sq); c.a*=smoothstep(w,-w,d); } else if(k>7.5){ /* a puff of dust, cut out of paper: an ink line round it, shade underneath, and a curl drawn in the middle */ float d=lumps(q,vU.w), w=fwidth(d); if(d>w) discard; float sh=smoothstep(-.04-w,-.04+w,lumps(q+vec2(.13,-.21),vU.w)); float z=fract(vU.w*13.7); vec2 e=q-vec2(-.10+.22*z,.12-.2*fract(z*7.)); float t=fract(atan(e.y,z<.5?-e.x:e.x)/6.2832+z), l=abs(length(e)-(.12+.20*t)); float cu=step(.35,fract(z*3.1))*smoothstep(w+.026*t,.026*t-w*.2,l)*smoothstep(.08,.14,t)*step(t,.84); vec3 b=c.rgb; c.rgb=mix(b,b*vec3(.80,.80,.90),sh); c.rgb=mix(c.rgb,b*vec3(.64,.60,.68),cu*.7); float ink=.014+w*.9; c.rgb=mix(c.rgb,vec3(.27,.20,.24),smoothstep(-ink-w,-ink+w*.4,d)); c.a*=smoothstep(w*.7,-w*.7,d); }
  else if(k>6.5){ /* a tongue of flame, cut out of paper: round at the foot, licking and tearing towards the tip */ float h=vU.y, t=uT*1.05; float n=texture(uNoise,vec2(vU.w*.37+q.x*.11,h*.30-t*.62+vU.w)).r-.5, m=texture(uNoise,vec2(vU.w*.71+.3,h*.16-t*.33)).r-.5; float x=q.x+m*1.7*h*h+n*1.25*h*(.35+.65*h); float w=.80*smoothstep(-.03,.24,h)*pow(max(1.-h,0.),.80); float d=abs(x)/max(w,.002); if(d>1.) discard; c.a*=smoothstep(1.,.88,d); }
  else { /* a drop of water: hard edged, shaded underneath */ c.a*=smoothstep(.96,.80,r); c.rgb*=mix(vec3(.78,.92,1.),vec3(1.),smoothstep(-.66,-.46,q.y*.85-q.x*.35)); }
- c.a*=1.-veil(length(vW-uCam)); if(c.a<(k>2.5&&k<3.5?.0005:.01)) discard; o=vec4(k>2.5&&k<3.5||k>6.5&&k<8.5?c.rgb:fog(c.rgb,vW),c.a); }`;
+ c.a*=1.-veil(length(vW-uCam)); if(c.a<(k>2.5&&k<3.5?.0005:.01)) discard; o=vec4(k>2.5&&k<3.5||k>6.5&&k<8.5||k>9.5?c.rgb:fog(c.rgb,vW),c.a); }`;
   /* puts a piece of the kept shadow map back where somebody stood */ const PUTF = `#version 300 es
 precision highp float; uniform highp sampler2D uS; void main(){ gl_FragDepth=texelFetch(uS,ivec2(gl_FragCoord.xy),0).r; }`;
   const Q = `#version 300 es
@@ -500,9 +524,8 @@ precision highp float; in vec3 vW; uniform sampler2D uS; uniform vec3 uCam; unif
 void main(){ vec3 d=vW-uCam; float t=(uPl.w-dot(uPl.xyz,uCam))/dot(uPl.xyz,d); vec4 q=uSh*vec4(uCam+d*max(t,1.),1.); vec2 u=clamp(q.xy/q.w*.5+.5,vec2(.002),vec2(.998))*uMx; o=vec4(texture(uS,u).rgb*uTint.rgb,1.); }`;
   /* ---- a window ---- the same again for a pane of glass, except that every pane keeps a picture of its own, and it is taken straight out through the pane (js/game/panes.js), so that it fits from corner to corner however one looks at it. A bit of light lies across the glass, as it does on the other side. uMx: how much of the texture the picture takes up, and where the light lies. uNow, uThen: where it is being looked at from, and where the picture was taken from: across, up, and how far from the glass. uIt: how big the pane is, and how far off what one sees is: the ground from how high up one is over it, and the rest uFar */
   const WINV = `#version 300 es
-layout(location=0) in vec3 aP; uniform mat4 uVP,uM; out vec2 u; void main(){ u=vec2(.5-aP.x,.5+aP.y); gl_Position=uVP*uM*vec4(aP,1.); }`, WINF = `#version 300 es
-precision highp float; in vec2 u; uniform sampler2D uS; uniform vec4 uTint,uRect,uIt; uniform vec3 uMx,uNow,uThen,uGl,uWet; uniform float uFar; out vec4 o;
-float band(float s,float e,float a,float b){ return smoothstep(a-e,a+e,s)*(1.-smoothstep(b-e,b+e,s)); }
+layout(location=0) in vec3 aP; uniform mat4 uVP,uM; out vec2 u; out vec3 vW; void main(){ u=vec2(.5-aP.x,.5+aP.y); vec4 w=uM*vec4(aP,1.); vW=w.xyz; gl_Position=uVP*w; }`, WINF = `#version 300 es
+precision highp float; in vec2 u; in vec3 vW; uniform vec3 uCam; uniform sampler2D uS; uniform vec4 uTint,uRect,uIt; uniform vec3 uMx,uNow,uThen,uGl,uWet; uniform float uFar; out vec4 o;${SUNF}float band(float s,float e,float a,float b){ return smoothstep(a-e,a+e,s)*(1.-smoothstep(b-e,b+e,s)); }
 float hs(vec2 p){ vec3 a=fract(vec3(p.xyx)*.1031); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
 float ns(vec2 p){ vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y); }
 /* what there is behind the glass at p */ vec3 see(vec2 p){ float dn=uNow.y-p.y, F=dn>0.?clamp(uIt.z*uNow.z/dn,uIt.w,uFar):uFar; vec2 q=uThen.xy+(uNow.xy+(p-uNow.xy)*(F+uNow.z)/uNow.z-uThen.xy)*uThen.z/(F+uThen.z), v=vec2(uRect.x-q.x,q.y-uRect.y)/uRect.zw; return texture(uS,clamp(v,vec2(.003),vec2(.997))*uMx.xy).rgb; }
@@ -523,7 +546,7 @@ void main(){ vec2 p=vec2(.5-u.x,u.y-.5)*uIt.xy; float nt=uGl.y, day=1.-nt; vec3 
   /* the sun on it, up in one corner */ vec2 f=(u-vec2(.80+uNow.x*.30,.86))*uIt.xy; c=mix(c,vec3(1.,.985,.93),.34*day*exp(-dot(f,f)*8.));
   /* after dark it is the room that shows in it: the lamp, and the fire further down */ if(nt>.02){ vec2 a=(u-vec2(.40-uNow.x*.34,.60+uNow.y*.2))*uIt.xy, b=(u-vec2(.62-uNow.x*.22,.24))*uIt.xy; c+=nt*uGl.z*(vec3(1.,.72,.40)*(.42*exp(-dot(a,a)*210.)+.17*exp(-dot(a,a)*12.))+vec3(1.,.48,.20)*.16*exp(-dot(b,b)*9.)); }
   /* and from the side one hardly sees through it at all */ c=mix(c,mix(vec3(.80,.88,.93),vec3(.20,.17,.20),nt),clamp(side*.85,0.,.50)); c+=min(shine,1.)*(.55*day+.22); }
- o=vec4(c,1.); }`;
+ o=vec4(haze(c,vW),1.); }`;
   /* the pictures being kept. A pane is asked for by name, and its picture is this many dots across at the most */ const PANE = 448, panes = {}; let glass = [], deep = null; G.pane = id => panes[id] || (panes[id] = { t: null, f: null, W: PANE, H: PANE, w: 0, h: 0, vp: null }); G.glass = (mesh, M, id, tint, z, at, k, wet) => { const L = panes[id]; if (L && L.vp) glass.push({ mesh, M, L, tint, z, at, k, wet }); return !!(L && L.vp); };
   let ways = []; const look = { t: null, f: null, W: 640, H: 1024, w: 0, h: 0, vp: null }; /* the one that is being painted */ let into = look; G.way = (mesh, M, pl, tint = [1, 1, 1]) => { if (look.vp) ways.push({ mesh, M, pl, tint }); }; G.peeked = () => !!look.vp; G.unpeek = () => { look.vp = null; };
   G.peek = (vp, w, h, L = look) => { const k = Math.min(1, L.W / w, L.H / h); L.w = Math.max(8, Math.round(w * k)); L.h = Math.max(8, Math.round(h * k)); if (!L.t) { L.t = tex(L.W, L.H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR, gl.CLAMP_TO_EDGE); L.f = fbo(L.t); /* how far off everything is, only matters while it is being painted: the windows take turns with one of those */ let d = L === look ? null : deep; const was = d; if (!d) d = gl.createRenderbuffer(); if (L !== look) deep = d; gl.bindRenderbuffer(gl.RENDERBUFFER, d); if (!was) gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, L.W, L.H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); gl.bindFramebuffer(gl.FRAMEBUFFER, null); } into = L; try { G.render(0, vp); } finally { into = look; } };
@@ -626,6 +649,7 @@ void main(){ vec2 p=vec2(.5-u.x,u.y-.5)*uIt.xy; float nt=uGl.y, day=1.-nt; vec3 
   /* billboard: kind 1 soft dot, 2 toon puff, 3 glow, 4 ring, 5 diamond */
   /* a light under the water, where it comes up: lying flat on the top of it. sea(x, z): how high that is */ G.halo = (x, z, r, c, a, sea) => { if (a < .004) return; /* (a big one in more pieces, and a bit higher up, or the waves would come through it) */ const n = Math.max(4, Math.min(9, Math.ceil(r / .5))), up = .035 + .03 * r, V = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / n * 2 - 1, X = x + u * r, Z = z + v * r; V.push([[X, sea(X, Z) + up, Z], u, v]); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const A = j * (n + 1) + i, q = [A, A + n + 2, A + 1, A, A + n + 1, A + n + 2]; for (const k of q) fxV(V[k][0], c, a, V[k][1] * .5 + .5, V[k][2] * .5 + .5, 3, 0); } };
   G.sprite = (p, s, c, a, kind = 1, seed = 0, rot = 0) => { const x = G.R, y = G.U, cs = Math.cos(rot) * s, sn = Math.sin(rot) * s, e = [], q = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; for (const [i, j] of q) { const X = i * cs - j * sn, Y = i * sn + j * cs; e.push([p[0] + x[0] * X + y[0] * Y, p[1] + x[1] * X + y[1] * Y, p[2] + x[2] * X + y[2] * Y]); } for (const i of [0, 1, 2, 0, 2, 3]) fxV(e[i], c, a, q[i][0] * .5 + .5, q[i][1] * .5 + .5, kind, seed); };
+  /* the same for a great many small ones, with nothing made for them that has to be cleared away afterwards */ const CX = [-1, 1, 1, -1, 1, -1], CY = [-1, -1, 1, -1, 1, 1]; G.speck = (x, y, z, s, r, g, b, a) => { if (fxN + 6 > FXMAX) return; const R = G.R, U = G.U; for (let j = 0; j < 6; j++) { const X = CX[j] * s, Y = CY[j] * s, i = fxN++ * 8, q = i * 4; fxF[i] = x + R[0] * X + U[0] * Y; fxF[i + 1] = y + R[1] * X + U[1] * Y; fxF[i + 2] = z + R[2] * X + U[2] * Y; fxU[q + 12] = r; fxU[q + 13] = g; fxU[q + 14] = b; fxU[q + 15] = a * 255; fxF[i + 4] = CX[j] * .5 + .5; fxF[i + 5] = CY[j] * .5 + .5; fxF[i + 6] = 10; fxF[i + 7] = 0; } };
   /* one tongue of a fire: it stands on p, w across and h high, always upright and always turned to us */
   G.flame = (p, w, h, c, a, seed = 0) => { const x = v3.norm([G.R[0], 0, G.R[2]]), q = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([i, j]) => [p[0] + x[0] * i * w / 2, p[1] + j * h, p[2] + x[2] * i * w / 2]), u = [[0, 0], [1, 0], [1, 1], [0, 1]]; for (const i of [0, 1, 2, 0, 2, 3]) fxV(q[i], c, a, u[i][0], u[i][1], 7, seed); };
   /* camera-facing ribbon through points; px sets a minimum on-screen width so line stays visible */
@@ -639,7 +663,7 @@ void main(){ vec2 p=vec2(.5-u.x,u.y-.5)*uIt.xy; float nt=uGl.y, day=1.-nt; vec3 
   /* four corners, each with its own colour and strength */ G.quad4 = (p, c, a) => { for (const i of [0, 1, 2, 0, 2, 3]) fxV(p[i], c[i], a[i], .5, .5, 0, 0); };
   G.flatQuad = (ps, c, a, kind) => { const u = [[0, 0], [1, 0], [1, 1], [0, 1]]; for (const i of [0, 1, 2, 0, 2, 3]) fxV(ps[i], c, a, u[i][0], u[i][1], kind, 0); };
 
-  const F9 = (u, v) => u && gl.uniform1f(u, v), F3 = (u, v) => u && gl.uniform3fv(u, v);
+  const NOSUN = new Float32Array(24), F9 = (u, v) => u && gl.uniform1f(u, v), F3 = (u, v) => u && gl.uniform3fv(u, v);
   let now = '', back = [0, 1, 0], sunA = [0, 1]; const off = n => !!G.skip && !!G.skip[n];
   function use(name, vp) {
     now = name; const { p, u } = P[name], e = G.env; gl.useProgram(p); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, vp); if (u.uLVP) gl.uniformMatrix4fv(u.uLVP, false, G.LVP);
@@ -650,7 +674,7 @@ void main(){ vec2 p=vec2(.5-u.x,u.y-.5)*uIt.xy; float nt=uGl.y, day=1.-nt; vec3 
     if (u.uH) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, hTex); gl.uniform1i(u.uH, 2); }
     if (u.uWt) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, swellT); gl.uniform1i(u.uWt, 4); }
     if (u.uClouds) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, cloudT); gl.uniform1i(u.uClouds, 5); }
-    if (u.uLp) { gl.uniform4fv(u.uLp, e.lp); gl.uniform3fv(u.uLc, e.lc); }
+    if (u.uLp) { gl.uniform4fv(u.uLp, e.lp); gl.uniform3fv(u.uLc, e.lc); } if (u.uSb) gl.uniform4fv(u.uSb, G.outdoors || !G.beam ? NOSUN : G.beam);
     if (u.uWv) { gl.uniform4fv(u.uWv, G.waves.a); gl.uniform4fv(u.uWs, G.waves.b); F9(u.uAmp, e.amp); }
     return u;
   }

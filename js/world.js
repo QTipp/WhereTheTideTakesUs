@@ -123,6 +123,7 @@ W.world = (() => {
   T.dress([1, 0, 0, 0]); T.weather = 'clear'; let cur = { ...WX.clear };
   T.setWeather = (w, now) => { T.weather = w; if (now) cur = { ...WX[w] }; };
   T.cur = () => cur; let flash = 0; T.lights = [];
+  /* which way the sun is */ T.arc = hour => { const a = (hour - 5.1) / 14.9 * PI, y = Math.max(Math.sin(a), 0) * .95 + .05, v = v3.norm([Math.cos(a) * .95, y, .42]); return v3.norm([v[0], Math.max(v[1], .16), v[2]]); };
   T.light = (hour, dt) => {
     const w = WX[T.weather]; for (const k in cur) if (typeof cur[k] === 'number') cur[k] = lerp(cur[k], w[k], 1 - Math.exp(-dt * .12));
     let i = 0; while (KEY[i + 1][0] < hour) i++; const a = KEY[i], b = KEY[i + 1], t = clamp((hour - a[0]) / (b[0] - a[0])), m = k => v3.lerp(a[k], b[k], t);

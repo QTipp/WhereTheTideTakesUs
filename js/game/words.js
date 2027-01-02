@@ -36,7 +36,7 @@ W.words = (() => {
         { t: ['I’m teaching Ivo how to sell fish. He keeps saying sorry and giving people their money back.'], when: past('ivo8') },
         { t: ['There’s a gull round here with only one leg. I respect him more than most people.'] },
         { t: ['Never make eye contact with a gull when you’re holding food.', ['tam', 'Is this from experience?'], 'I don’t want to talk about it…'] },
-        { t: ['People tell you everything when they’re buying fish. Did you know that Jory sings in the bath? Opera, apparently.'] },
+        { t: ['People tell you everything when they’re buying fish. Did you know that Jory sings in the bath? Opera, apparently.'], when: () => W.keeper.known() },
         { t: ['I’ve worked out what I’m buying when we’re rich.', ['tam', 'Go on.'], 'A dog. And then a second dog, so the first one has someone to talk to.'] },
         { t: ['Have you eaten today?', ['tam', 'I had some bread.'], 'Bread isn’t lunch. Nanny Pam’s going to find out, and I’m not covering for you.'] },
         { t: ['You smell of fish.', ['tam', 'So do you.'], 'Yeah, but I make it work.'], when: () => W.keeper && W.keeper.known() },
@@ -181,7 +181,7 @@ W.words = (() => {
     /* ================= Sef ================= sells everything for fishing. From three countries away, and saving up so that his wife can come. Speaks carefully: no short forms */
     sef: {
       now: [
-        { t: ['Your {sister} asked me how to patch a leaking boat.', ['tam', 'Why would {she} want to know that?'], '{She} said it was a secret…', 'Ah. I am very bad at secrets.'], when: () => W.keeper.known() && W.tale.before('gone') && (did('show') || W.keeper.shelf()) },
+        { t: ['Your {sister} asked me how to patch a leaking boat.', ['tam', 'Why would {she} want to know that?'], '{She} said it was a secret…', 'Ah. I am very bad at secrets.'], when: () => W.tale.before('gone') && (did('show') || W.keeper.shelf()) },
       ],
       line: [
         { c: 2, t: ['Hooks, lines, worms! I sell everything you need to catch a fish. Everything except patience. And you already have a boat called that!'] },
